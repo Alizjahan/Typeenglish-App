@@ -49,7 +49,7 @@ export default function App() {
       data-theme={user.settings.appTheme || 'default'}
       className={`min-h-[100dvh] transition-colors duration-300 ${user.settings.appTheme || 'default'}`}
     >
-      <div className="flex flex-col min-h-[100dvh] max-w-[1200px] mx-auto w-full bg-app-bg text-white relative shadow-2xl overflow-hidden font-sans border-x border-white/5 selection:bg-purple-500/30">
+      <div className="flex flex-col min-h-[100dvh] w-full bg-app-bg relative overflow-hidden font-sans selection:bg-purple-500/30">
         
         {/* Abstract Background Gradients */}
         <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-purple-600/10 rounded-full blur-[100px] pointer-events-none" />

@@ -184,17 +184,22 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           <h2 className="text-lg font-bold text-white mb-2">App Theme</h2>
           <p className="text-sm text-zinc-400 mb-5 font-persian" dir="rtl">شخصی‌سازی ظاهر برنامه را از اینجا انجام دهید</p>
           <div className="flex flex-wrap gap-3">
-            {(['default', 'ocean', 'nature', 'sunset', 'light'] as const).map((themeName) => {
-              const isSelected = (user.settings.appTheme || 'default') === themeName;
+            {([
+              { id: 'dark-midnight', label: 'Dark Midnight' },
+              { id: 'dark-slate', label: 'Dark Slate' },
+              { id: 'light-clean', label: 'Light Clean' },
+              { id: 'light-warm', label: 'Light Warm' },
+            ] as const).map(({ id, label }) => {
+              const isSelected = (user.settings.appTheme || 'dark-midnight') === id;
               return (
                 <button
-                  key={themeName}
-                  onClick={() => onUpdateUser({ settings: { ...user.settings, appTheme: themeName } })}
-                  className={`px-4 py-2.5 rounded-xl border text-sm font-semibold transition-colors flex items-center capitalize cursor-pointer ${
-                    isSelected ? 'bg-indigo-600/20 border-indigo-500 text-indigo-300' : 'bg-zinc-900 border-white/10 text-zinc-400 hover:text-white'
+                  key={id}
+                  onClick={() => onUpdateUser({ settings: { ...user.settings, appTheme: id } })}
+                  className={`px-4 py-2.5 rounded-xl border text-sm font-semibold transition-colors flex items-center cursor-pointer ${
+                    isSelected ? 'bg-indigo-600/20 border-indigo-500 text-indigo-400' : 'bg-zinc-900 border-white/10 text-zinc-400 hover:text-white'
                   }`}
                 >
-                  {themeName}
+                  {label}
                 </button>
               );
             })}
