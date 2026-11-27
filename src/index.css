@@ -115,9 +115,26 @@ body {
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
-/* Custom utility for the card background */
+/* Custom utilities for theme backgrounds */
+@utility bg-app-bg {
+  background-color: var(--bg-main);
+}
+
 @utility bg-app-card {
   background-color: var(--bg-card);
+}
+
+[data-theme="light"] .bg-white\/5 {
+  background-color: rgba(15, 23, 42, 0.04);
+}
+[data-theme="light"] .bg-white\/10 {
+  background-color: rgba(15, 23, 42, 0.08);
+}
+[data-theme="light"] .border-white\/5 {
+  border-color: rgba(15, 23, 42, 0.08);
+}
+[data-theme="light"] .border-white\/10 {
+  border-color: rgba(15, 23, 42, 0.14);
 }
 
 .font-persian {

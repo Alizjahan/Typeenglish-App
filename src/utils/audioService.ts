@@ -1,58 +1,68 @@
 class AudioPool {
-  private pools: Record<string, HTMLAudioElement[]> = {};
-  private poolSize: number;
-  private currentIndexes: Record<string, number> = {};
   public isMuted: boolean = false;
-  
-  private volumeMap: Record<string, number> = {
-    'mech-1': 0.4,
-    'mech-2': 0.4,
-    'mech-3': 0.4,
-    'mech-4': 0.4,
-    'mech-5': 0.4,
-    'wrong': 0.25, 
-    'star': 0.35
-  };
+  private ctx: AudioContext | null = null;
 
-  constructor(poolSize = 4) {
-    this.poolSize = poolSize;
-  }
-
-  preload(key: string, src: string) {
-    if (!this.pools[key]) {
-      this.pools[key] = [];
-      this.currentIndexes[key] = 0;
-      for (let i = 0; i < this.poolSize; i++) {
-        const audio = new Audio(src);
-        audio.volume = this.volumeMap[key] || 0.4;
-        audio.preload = 'auto';
-        this.pools[key].push(audio);
+  private getContext(): AudioContext | null {
+    if (typeof window === 'undefined') return null;
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      if (AudioCtx) {
+        this.ctx = new AudioCtx();
       }
     }
+    if (this.ctx && this.ctx.state === 'suspended') {
+      this.ctx.resume().catch(() => {});
+    }
+    return this.ctx;
+  }
+
+  preload(_key: string, _src: string) {
+    // Synthesized via Web Audio API; no external files needed.
   }
 
   play(key: string) {
     if (this.isMuted) return;
-    
-    const pool = this.pools[key];
-    if (!pool) return;
+    const ctx = this.getContext();
+    if (!ctx) return;
 
-    const index = this.currentIndexes[key];
-    const audio = pool[index];
-    
-    audio.currentTime = 0;
-    audio.play().catch(() => {});
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
 
-    this.currentIndexes[key] = (index + 1) % this.poolSize;
+    if (key === 'wrong') {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(160, now);
+      osc.frequency.exponentialRampToValueAtTime(110, now + 0.09);
+      gain.gain.setValueAtTime(0.12, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.09);
+    } else if (key === 'star') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(587.33, now);
+      osc.frequency.setValueAtTime(880, now + 0.07);
+      gain.gain.setValueAtTime(0.15, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.22);
+    } else {
+      // Crisp mechanical key click
+      osc.type = 'triangle';
+      const baseFreq = 320 + (Math.random() * 60 - 30);
+      osc.frequency.setValueAtTime(baseFreq, now);
+      osc.frequency.exponentialRampToValueAtTime(120, now + 0.035);
+      gain.gain.setValueAtTime(0.14, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.035);
+    }
   }
 }
 
-export const sfxEngine = new AudioPool(6); 
-
-if (typeof window !== 'undefined') {
-  for (let i = 1; i <= 5; i++) {
-    sfxEngine.preload(`mech-${i}`, `/audio/sfx/mech-${i}.wav`);
-  }
-  sfxEngine.preload('wrong', '/audio/sfx/key-wrong.wav');
-  sfxEngine.preload('star', '/audio/sfx/star-earned.wav');
-}
+export const sfxEngine = new AudioPool();
