@@ -26,16 +26,16 @@
 
 Learning vocabulary is most effective when paired with active recall and muscle memory. This application combines the complete 6-book **4000 Essential English Words** dataset with a real-time typing engine, Persian meanings, IPA phonetics, example sentences, and a Leitner-style spaced repetition review system—all running 100% client-side in the browser.
 
-## ✨ Key Features
+## Key Features
 
-- **📚 Complete 6-Book Curriculum:** All 4,000 essential words organized across Books 1–6.
-- **⌨️ Interactive Typing Engine:** Real-time keystroke validation with visual keyboard and finger-placement guides.
-- **🔊 Audio & Visual Learning:** Native word & example audio playback, IPA pronunciation, and contextual imagery.
-- **🇮🇷 Persian Translations:** Clear Persian definitions and translated example sentences for every word.
-- **🔁 Spaced Repetition Review:** Built-in Leitner box tracking (`Due` & `Hard` words) in the Review tab.
-- **🎨 Customizable Themes:** Multiple built-in UI themes with local progress export/import.
+- **Complete 6-Book Curriculum:** All 4,000 essential words organized across Books 1–6.
+- **Interactive Typing Engine:** Real-time keystroke validation with visual keyboard and finger-placement guides.
+- **Audio & Visual Learning:** Native word & example audio playback, IPA pronunciation, and contextual imagery.
+- **Persian Translations:** Clear Persian definitions and translated example sentences for every word.
+- **Spaced Repetition Review:** Built-in Leitner box tracking (`Due` & `Hard` words) in the Review tab.
+- **Customizable Themes:** Multiple built-in UI themes with local progress export/import.
 
-## 🏗️ Architecture & Technical Stack
+## Architecture & Technical Stack
 
 - **Frontend:** React 19, TypeScript, Tailwind CSS v4, Lucide Icons
 - **Build Tool:** Vite 8 (configured with `base: './'` for GitHub Pages)
@@ -52,7 +52,7 @@ Learning vocabulary is most effective when paired with active recall and muscle 
 └── vite.config.ts        # Vite + GitHub Pages configuration
 ```
 
-## 🚀 Installation & Setup
+## Installation & Setup
 
 ```bash
 cd 4000-words-app
@@ -60,7 +60,7 @@ npm install
 npm run dev
 ```
 
-## ⚙️ Configuration & Usage
+## Configuration & Usage
 
 To build the production bundle for **GitHub Pages**:
 
