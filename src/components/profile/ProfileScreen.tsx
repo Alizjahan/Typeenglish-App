@@ -2,7 +2,7 @@ import React, { useState, useRef, useMemo } from 'react';
 import { User, UserProgress } from '../../types';
 import { storageService } from '../../services/storageService';
 import { vocabProgressService } from '../../services/vocabProgressService';
-import { UserCircle2, Download, Upload, RotateCcw, Clock, Flame, Target, Book, Plus, Minus } from 'lucide-react';
+import { UserCircle2, Download, Upload, RotateCcw, Clock, Flame, Target, Book, Plus, Minus, Check } from 'lucide-react';
 
 interface ProfileScreenProps {
   user: User;
@@ -10,6 +10,13 @@ interface ProfileScreenProps {
   onUpdateUser: (partial: Partial<User>) => void;
   onOpenPlacementTest: () => void;
 }
+
+const THEMES = [
+  { id: 'dark-midnight', label: 'Dark Midnight', bg: '#090b10', accent: '#06b6d4' },
+  { id: 'dark-slate', label: 'Dark Slate', bg: '#0f172a', accent: '#6366f1' },
+  { id: 'light-clean', label: 'Light Clean', bg: '#f3f6fa', accent: '#0284c7' },
+  { id: 'light-warm', label: 'Light Warm', bg: '#f4efe6', accent: '#0d9488' },
+] as const;
 
 export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   user,
@@ -20,11 +27,13 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
 
   const vocabData = useMemo(() => {
     const all = vocabProgressService.getAllProgress();
-    let studied = 0, mastered = 0, due = 0;
+    let studied = 0;
+    let mastered = 0;
+    let due = 0;
     const now = Date.now();
     for (const p of Object.values(all)) {
       if (p.box > 0) studied++;
-      if (p.box >= 6) mastered++;
+      if (p.box >= 5) mastered++;
       if (p.box > 0 && p.nextReviewAt <= now) due++;
     }
     return { studied, mastered, due };
@@ -36,7 +45,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `english_app_backup_${new Date().toISOString().split('T')[0]}.json`;
+    a.download = `4000_words_backup_${new Date().toISOString().split('T')[0]}.json`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -51,7 +60,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         const success = storageService.importAllData(content);
         if (success) {
           setImportMessage('پشتیبان با موفقیت بازیابی شد! در حال بارگذاری مجدد...');
-          setTimeout(() => window.location.reload(), 1500);
+          setTimeout(() => window.location.reload(), 1200);
         } else {
           setImportMessage('خطا: فرمت فایل پشتیبان نامعتبر است.');
         }
@@ -75,156 +84,180 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   const goalPercent = Math.min(100, Math.round((user.dailyMinutesSpent / user.dailyGoalMinutes) * 100));
 
   return (
-    <div className="w-full max-w-[1200px] mx-auto px-6 py-8 flex flex-col animate-in fade-in duration-300 pb-24">
-      <div className="mb-8 text-center md:text-left flex flex-col md:flex-row md:items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold text-white mb-2">Profile</h1>
-          <p className="text-zinc-400 font-persian" dir="rtl">داشبورد کاربری</p>
-        </div>
+    <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 flex flex-col gap-6 pb-24">
+      <div>
+        <h1 className="text-2xl sm:text-3xl font-bold text-app-main">Profile & Settings</h1>
+        <p className="text-sm text-app-muted font-persian mt-1" dir="rtl">
+          تنظیمات ظاهر، آمار یادگیری ۴۰۰۰ لغت و پشتیبان‌گیری
+        </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-        <div className="p-6 rounded-3xl bg-linear-to-br from-app-card to-indigo-950/20 border border-white/10 flex items-center gap-4 shadow-2xl relative overflow-hidden">
-          <div className="absolute right-0 top-0 w-32 h-32 bg-indigo-500/10 blur-3xl rounded-full" />
-          <div className="w-16 h-16 rounded-full bg-indigo-950 border border-indigo-500/30 flex items-center justify-center text-indigo-400 shadow-lg relative z-10">
+      {/* User & Daily Goal */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div className="p-5 sm:p-6 rounded-2xl bg-app-card border border-app flex items-center gap-4 shadow-sm">
+          <div className="w-14 h-14 rounded-2xl bg-[var(--accent-soft)] text-[var(--accent-text)] flex items-center justify-center shrink-0">
             <UserCircle2 className="w-8 h-8" />
           </div>
-          <div className="relative z-10">
-            <h2 className="text-xl font-bold text-white tracking-tight">{user.name}</h2>
-            <div className="flex items-center gap-2 mt-1">
-              <span className="text-sm font-semibold text-indigo-400 font-mono bg-indigo-500/10 px-2 py-0.5 rounded border border-indigo-500/20">
-                {user.level}
-              </span>
-              <span className="text-xs text-zinc-400 font-persian" dir="rtl">سطح فعلی کاربر</span>
-            </div>
+          <div>
+            <h2 className="text-lg font-bold text-app-main">{user.name}</h2>
+            <p className="text-xs text-app-muted font-persian mt-0.5" dir="rtl">
+              مسیر یادگیری ۴۰۰۰ لغت ضروری انگلیسی
+            </p>
           </div>
         </div>
 
-        <div className="p-6 rounded-3xl bg-app-card border border-white/5 flex flex-col gap-4 justify-center">
+        <div className="p-5 sm:p-6 rounded-2xl bg-app-card border border-app flex flex-col gap-3 justify-center shadow-sm">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-zinc-400 text-sm font-semibold">
-              <Clock className="w-4 h-4 text-indigo-400" />
-              <span>Today's Study Goal</span>
+            <div className="flex items-center gap-2 text-app-muted text-sm font-semibold">
+              <Clock className="w-4 h-4 text-[var(--accent-text)]" />
+              <span>Daily Goal</span>
             </div>
-            <div className="flex items-center gap-3">
-              <button onClick={() => updateGoal(-5)} className="p-1 rounded bg-zinc-800 text-zinc-400 hover:text-white transition-colors cursor-pointer">
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => updateGoal(-5)}
+                className="p-1.5 rounded-lg bg-app-elevated hover-app-elevated text-app-main transition-colors cursor-pointer"
+              >
                 <Minus className="w-4 h-4" />
               </button>
-              <span className="text-white font-mono font-bold w-12 text-center text-lg">{user.dailyGoalMinutes}m</span>
-              <button onClick={() => updateGoal(5)} className="p-1 rounded bg-zinc-800 text-zinc-400 hover:text-white transition-colors cursor-pointer">
+              <span className="text-app-main font-mono font-bold w-12 text-center text-base">
+                {user.dailyGoalMinutes}m
+              </span>
+              <button
+                onClick={() => updateGoal(5)}
+                className="p-1.5 rounded-lg bg-app-elevated hover-app-elevated text-app-main transition-colors cursor-pointer"
+              >
                 <Plus className="w-4 h-4" />
               </button>
             </div>
           </div>
-          <div>
-            <div className="flex justify-between items-end mb-2">
-              <span className="text-2xl font-bold text-white font-mono">
-                {user.dailyMinutesSpent} <span className="text-sm font-normal text-zinc-500">mins studied</span>
-              </span>
-              <span className="text-sm font-bold text-indigo-400">{goalPercent}%</span>
-            </div>
-            <div className="w-full h-3 bg-zinc-800/80 rounded-full overflow-hidden">
-              <div 
-                className="h-full bg-linear-to-r from-indigo-500 to-cyan-400 transition-all duration-500 rounded-full"
-                style={{ width: `${goalPercent}%` }}
-              />
-            </div>
+
+          <div className="w-full h-2.5 bg-app-elevated rounded-full overflow-hidden">
+            <div
+              className="h-full bg-[var(--accent)] transition-all duration-500 rounded-full"
+              style={{ width: `${goalPercent}%` }}
+            />
           </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-        <div className="p-5 rounded-2xl bg-app-card border border-white/5 flex flex-col">
-          <div className="flex items-center gap-1.5 text-zinc-400 text-xs mb-2">
-            <Flame className="w-4 h-4 text-orange-400" />
-            <span>Current Streak</span>
+      {/* Stats Row */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="p-4 sm:p-5 rounded-2xl bg-app-card border border-app shadow-sm">
+          <div className="flex items-center gap-1.5 text-app-muted text-xs mb-2">
+            <Flame className="w-4 h-4 text-orange-500" />
+            <span>Streak</span>
           </div>
-          <div><span className="text-3xl font-bold text-white font-mono">{user.streak}</span><span className="text-sm text-zinc-500 ml-1.5">days</span></div>
+          <div className="text-2xl sm:text-3xl font-bold text-app-main font-mono">
+            {user.streak} <span className="text-xs font-normal text-app-muted">days</span>
+          </div>
         </div>
-        <div className="p-5 rounded-2xl bg-app-card border border-white/5 flex flex-col">
-          <div className="flex items-center gap-1.5 text-zinc-400 text-xs mb-2">
-            <Target className="w-4 h-4 text-emerald-400" />
-            <span>Total XP</span>
+
+        <div className="p-4 sm:p-5 rounded-2xl bg-app-card border border-app shadow-sm">
+          <div className="flex items-center gap-1.5 text-app-muted text-xs mb-2">
+            <Book className="w-4 h-4 text-[var(--accent-text)]" />
+            <span>Studied</span>
           </div>
-          <div><span className="text-3xl font-bold text-white font-mono">{user.xp}</span><span className="text-sm text-zinc-500 ml-1.5">XP</span></div>
+          <div className="text-2xl sm:text-3xl font-bold text-app-main font-mono">
+            {vocabData.studied} <span className="text-xs font-normal text-app-muted">/ 4000</span>
+          </div>
         </div>
-        <div className="p-5 rounded-2xl bg-app-card border border-white/5 flex flex-col">
-          <div className="flex items-center gap-1.5 text-zinc-400 text-xs mb-2">
-            <Clock className="w-4 h-4 text-indigo-400" />
-            <span>Study Time</span>
+
+        <div className="p-4 sm:p-5 rounded-2xl bg-app-card border border-app shadow-sm">
+          <div className="flex items-center gap-1.5 text-app-muted text-xs mb-2">
+            <Target className="w-4 h-4 text-emerald-500" />
+            <span>Mastered</span>
           </div>
-          <div><span className="text-3xl font-bold text-white font-mono">{user.dailyMinutesSpent}</span><span className="text-sm text-zinc-500 ml-1.5">mins</span></div>
+          <div className="text-2xl sm:text-3xl font-bold text-emerald-500 font-mono">
+            {vocabData.mastered}
+          </div>
         </div>
-        <div className="p-5 rounded-2xl bg-app-card border border-white/5 flex flex-col">
-          <div className="flex items-center gap-1.5 text-zinc-400 text-xs mb-2">
-            <Target className="w-4 h-4 text-purple-400" />
-            <span>Due for Review</span>
+
+        <div className="p-4 sm:p-5 rounded-2xl bg-app-card border border-app shadow-sm">
+          <div className="flex items-center gap-1.5 text-app-muted text-xs mb-2">
+            <Clock className="w-4 h-4 text-amber-500" />
+            <span>Due Now</span>
           </div>
-          <div><span className="text-3xl font-bold text-white font-mono">{vocabData.due}</span><span className="text-sm text-zinc-500 ml-1.5">words</span></div>
+          <div className="text-2xl sm:text-3xl font-bold text-amber-500 font-mono">
+            {vocabData.due}
+          </div>
         </div>
       </div>
 
-      <h2 className="text-xl font-bold text-white mb-6">Your Progress (4000 Words)</h2>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
-        <div className="p-5 rounded-2xl bg-app-card border-t-[3px] border-cyan-500 border-l border-r border-b border-white/5 shadow-[0_0_20px_rgba(6,182,212,0.05)]">
-          <div className="flex items-center gap-2 text-cyan-400 mb-4">
-            <Book className="w-5 h-5" />
-            <span className="font-bold">4000 Essential Words</span>
-          </div>
-          <div className="grid grid-cols-3 gap-4">
-            <div><span className="block text-2xl font-bold font-mono text-white">{vocabData.studied}</span><span className="text-xs text-zinc-500 uppercase font-semibold">Studied</span></div>
-            <div><span className="block text-2xl font-bold font-mono text-cyan-400">{vocabData.mastered}</span><span className="text-xs text-zinc-500 uppercase font-semibold">Mastered</span></div>
-            <div><span className="block text-2xl font-bold font-mono text-amber-400">{vocabData.due}</span><span className="text-xs text-zinc-500 uppercase font-semibold">Due</span></div>
-          </div>
-        </div>
-      </div>
-      
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="p-6 rounded-2xl bg-app-card border border-white/10">
-          <h2 className="text-lg font-bold text-white mb-2">App Theme</h2>
-          <p className="text-sm text-zinc-400 mb-5 font-persian" dir="rtl">شخصی‌سازی ظاهر برنامه را از اینجا انجام دهید</p>
-          <div className="flex flex-wrap gap-3">
-            {([
-              { id: 'dark-midnight', label: 'Dark Midnight' },
-              { id: 'dark-slate', label: 'Dark Slate' },
-              { id: 'light-clean', label: 'Light Clean' },
-              { id: 'light-warm', label: 'Light Warm' },
-            ] as const).map(({ id, label }) => {
-              const isSelected = (user.settings.appTheme || 'dark-midnight') === id;
+      {/* Theme & Backup */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        {/* 4 Themes (2 Dark + 2 Light) */}
+        <div className="p-5 sm:p-6 rounded-2xl bg-app-card border border-app shadow-sm">
+          <h2 className="text-base sm:text-lg font-bold text-app-main mb-1">App Theme</h2>
+          <p className="text-xs sm:text-sm text-app-muted mb-4 font-persian" dir="rtl">
+            انتخاب تم روشن یا تیره
+          </p>
+          <div className="grid grid-cols-2 gap-3">
+            {THEMES.map((t) => {
+              const currentTheme = user.settings.appTheme || 'dark-midnight';
+              const isSelected =
+                currentTheme === t.id ||
+                (currentTheme === 'default' && t.id === 'dark-midnight') ||
+                (currentTheme === 'light' && t.id === 'light-clean');
+
               return (
                 <button
-                  key={id}
-                  onClick={() => onUpdateUser({ settings: { ...user.settings, appTheme: id } })}
-                  className={`px-4 py-2.5 rounded-xl border text-sm font-semibold transition-colors flex items-center cursor-pointer ${
-                    isSelected ? 'bg-indigo-600/20 border-indigo-500 text-indigo-400' : 'bg-zinc-900 border-white/10 text-zinc-400 hover:text-white'
+                  key={t.id}
+                  onClick={() => onUpdateUser({ settings: { ...user.settings, appTheme: t.id } })}
+                  className={`p-3 rounded-xl border text-sm font-semibold transition-all flex items-center justify-between cursor-pointer ${
+                    isSelected
+                      ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-text)]'
+                      : 'border-app bg-app-elevated hover-app-elevated text-app-main'
                   }`}
                 >
-                  {label}
+                  <div className="flex items-center gap-2.5">
+                    <span
+                      className="w-5 h-5 rounded-full border border-black/20 shrink-0 flex items-center justify-center"
+                      style={{ backgroundColor: t.bg }}
+                    >
+                      <span className="w-2 h-2 rounded-full" style={{ backgroundColor: t.accent }} />
+                    </span>
+                    <span className="text-xs sm:text-sm">{t.label}</span>
+                  </div>
+                  {isSelected && <Check className="w-4 h-4 shrink-0" />}
                 </button>
               );
             })}
           </div>
         </div>
 
-        <div className="p-6 rounded-2xl bg-app-card border border-white/10">
-          <h2 className="text-lg font-bold text-white mb-2">Local Data & Backup (Offline)</h2>
-          <p className="text-sm text-zinc-400 mb-5 font-persian leading-relaxed" dir="rtl">
-            تمام داده‌های شما در این مرورگر ذخیره می‌شوند و به هیچ سروری منتقل نمی‌شوند. می‌توانید پشتیبان بگیرید و در دستگاهی دیگر بازیابی کنید.
+        {/* Backup & Restore */}
+        <div className="p-5 sm:p-6 rounded-2xl bg-app-card border border-app shadow-sm">
+          <h2 className="text-base sm:text-lg font-bold text-app-main mb-1">Local Backup</h2>
+          <p className="text-xs sm:text-sm text-app-muted mb-4 font-persian leading-relaxed" dir="rtl">
+            داده‌های شما فقط در مرورگر ذخیره می‌شوند. می‌توانید خروجی بگیرید یا بازیابی کنید.
           </p>
 
-          {importMessage && <p className="text-sm font-semibold text-indigo-300 mb-4 font-persian" dir="rtl">{importMessage}</p>}
+          {importMessage && (
+            <p className="text-xs sm:text-sm font-semibold text-[var(--accent-text)] mb-3 font-persian" dir="rtl">
+              {importMessage}
+            </p>
+          )}
 
-          <div className="flex flex-wrap gap-3">
-            <button onClick={handleExportData} className="px-4 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-white text-sm font-semibold transition-colors flex items-center gap-2 cursor-pointer">
-              <Download className="w-4 h-4 text-indigo-400" />
-              <span>Export (JSON)</span>
+          <div className="flex flex-wrap gap-2.5">
+            <button
+              onClick={handleExportData}
+              className="px-4 py-2.5 rounded-xl bg-app-elevated hover-app-elevated border border-app text-app-main text-xs sm:text-sm font-semibold transition-colors flex items-center gap-2 cursor-pointer"
+            >
+              <Download className="w-4 h-4 text-[var(--accent-text)]" />
+              <span>Export JSON</span>
             </button>
-            <button onClick={() => fileInputRef.current?.click()} className="px-4 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-white text-sm font-semibold transition-colors flex items-center gap-2 cursor-pointer">
-              <Upload className="w-4 h-4 text-cyan-400" />
+            <button
+              onClick={() => fileInputRef.current?.click()}
+              className="px-4 py-2.5 rounded-xl bg-app-elevated hover-app-elevated border border-app text-app-main text-xs sm:text-sm font-semibold transition-colors flex items-center gap-2 cursor-pointer"
+            >
+              <Upload className="w-4 h-4 text-emerald-500" />
               <span>Restore</span>
             </button>
             <input ref={fileInputRef} type="file" accept=".json" onChange={handleImportFile} className="hidden" />
-            <button onClick={handleResetData} className="px-4 py-2.5 rounded-xl bg-zinc-900 hover:bg-red-950/40 border border-white/10 hover:border-red-500/30 text-zinc-400 hover:text-red-400 text-sm font-semibold transition-colors flex items-center gap-2 cursor-pointer ml-auto">
+            <button
+              onClick={handleResetData}
+              className="px-4 py-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/25 text-rose-500 text-xs sm:text-sm font-semibold transition-colors flex items-center gap-2 cursor-pointer ml-auto"
+            >
               <RotateCcw className="w-4 h-4" />
               <span>Reset</span>
             </button>

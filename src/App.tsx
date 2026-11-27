@@ -1,10 +1,10 @@
 ﻿import { useState, useEffect } from 'react';
 import { User, UserProgress, NavigationTab } from './types';
 import { storageService } from './services/storageService';
+import { vocabProgressService } from './services/vocabProgressService';
 import { BottomNav } from './components/common/BottomNav';
 import { VocabDashboard } from './components/practice/VocabDashboard';
 import { VocabularyPlayer } from './components/practice/VocabularyPlayer';
-import { ReviewScreen } from './components/review/ReviewScreen';
 import { ProfileScreen } from './components/profile/ProfileScreen';
 import {
   book1Vocab,
@@ -29,11 +29,11 @@ export default function App() {
   const [user, setUser] = useState<User>(() => storageService.getUser());
   const [progress] = useState<UserProgress>(() => storageService.getProgress());
   const [currentTab, setCurrentTab] = useState<NavigationTab>('practice');
-  const [selectedBookId, setSelectedBookId] = useState<number | null>(null);
-  const [reviewWords, setReviewWords] = useState<EEWWord[] | null>(null);
+  const [activeWords, setActiveWords] = useState<EEWWord[] | null>(null);
+  const [isReviewMode, setIsReviewMode] = useState(false);
 
   useEffect(() => {
-    const theme = user.settings.appTheme || 'default';
+    const theme = user.settings.appTheme || 'dark-midnight';
     document.documentElement.setAttribute('data-theme', theme);
   }, [user.settings.appTheme]);
 
@@ -42,41 +42,44 @@ export default function App() {
     setUser(updated);
   };
 
-  const activeWords = reviewWords ?? (selectedBookId ? BOOK_MAP[selectedBookId] : null);
+  const handleSelectBook = (bookId: number) => {
+    const bookWords = BOOK_MAP[bookId] || [];
+    const allProgress = vocabProgressService.getAllProgress();
+    const unstudied = bookWords.filter((w) => !allProgress[w.id] || allProgress[w.id].box === 0);
+    // Start with unstudied words first; if all studied, allow full book practice
+    setActiveWords(unstudied.length > 0 ? unstudied : bookWords);
+    setIsReviewMode(false);
+  };
+
+  const handleStartReview = (words: EEWWord[]) => {
+    setActiveWords(words);
+    setIsReviewMode(true);
+  };
 
   return (
     <div
-      data-theme={user.settings.appTheme || 'default'}
-      className={`min-h-[100dvh] transition-colors duration-300 ${user.settings.appTheme || 'default'}`}
+      data-theme={user.settings.appTheme || 'dark-midnight'}
+      className="min-h-[100dvh] transition-colors duration-250 bg-app-bg text-app-main"
     >
-      <div className="flex flex-col min-h-[100dvh] w-full bg-app-bg relative overflow-hidden font-sans selection:bg-purple-500/30">
-        
-        {/* Abstract Background Gradients */}
-        <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-purple-600/10 rounded-full blur-[100px] pointer-events-none" />
-        <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-indigo-600/10 rounded-full blur-[100px] pointer-events-none" />
-
+      <div className="flex flex-col min-h-[100dvh] w-full bg-app-bg relative overflow-hidden font-sans selection:bg-cyan-500/30">
         <div className="flex-1 flex flex-col relative z-10 overflow-y-auto overflow-x-hidden scroll-smooth">
           <main className="flex-1 pb-24">
             {currentTab === 'practice' && (
               activeWords ? (
                 <VocabularyPlayer
                   words={activeWords}
+                  isReviewMode={isReviewMode}
                   onBack={() => {
-                    setSelectedBookId(null);
-                    setReviewWords(null);
+                    setActiveWords(null);
+                    setIsReviewMode(false);
                   }}
                 />
               ) : (
                 <VocabDashboard
-                  onBack={() => {}}
-                  onSelectBook={(bookId) => setSelectedBookId(bookId)}
-                  onStartReview={(words) => setReviewWords(words)}
+                  onSelectBook={handleSelectBook}
+                  onStartReview={handleStartReview}
                 />
               )
-            )}
-
-            {currentTab === 'review' && (
-              <ReviewScreen />
             )}
 
             {currentTab === 'profile' && (
@@ -90,11 +93,11 @@ export default function App() {
           </main>
 
           <BottomNav
-            currentTab={currentTab}
+            currentTab={currentTab === 'review' ? 'practice' : currentTab}
             onSelectTab={(tab) => {
               setCurrentTab(tab);
-              setSelectedBookId(null);
-              setReviewWords(null);
+              setActiveWords(null);
+              setIsReviewMode(false);
             }}
           />
         </div>

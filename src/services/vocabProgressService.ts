@@ -1,6 +1,6 @@
 export interface VocabProgress {
   wordId: string;
-  box: number; // 0=Unknown, 1=Hard, 2=Medium, 3=Easy, 4+ = Mastered
+  box: number; // 1=Hard/Unknown, 2=Medium, 3=Easy, 4=2w, 5+=Mastered
   lastSeenAt: number;
   nextReviewAt: number;
   timesSeen: number;
@@ -10,6 +10,7 @@ export interface VocabProgress {
 export type Rating = 'unknown' | 'hard' | 'medium' | 'easy';
 
 const STORAGE_KEY = 'te_vocab_progress';
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 export const vocabProgressService = {
   getAllProgress(): Record<string, VocabProgress> {
@@ -33,54 +34,46 @@ export const vocabProgressService = {
 
   rateWord(wordId: string, rating: Rating, accuracy: number) {
     const all = this.getAllProgress();
-    let current = all[wordId];
-    
-    if (!current) {
-      current = {
-        wordId,
-        box: 0,
-        lastSeenAt: 0,
-        nextReviewAt: 0,
-        timesSeen: 0,
-        timesCorrect: 0
-      };
-    }
-
-    current.timesSeen += 1;
-    if (accuracy >= 80) {
-      current.timesCorrect += 1;
-    }
-    current.lastSeenAt = Date.now();
-
-    // Leitner intervals in milliseconds
-    const intervals = {
-      'unknown': 0, // Same session
-      'hard': 1 * 24 * 60 * 60 * 1000, // 1 day
-      'medium': 3 * 24 * 60 * 60 * 1000, // 3 days
-      'easy_base': 7 * 24 * 60 * 60 * 1000 // 7 days (scales with box)
+    const now = Date.now();
+    const current: VocabProgress = all[wordId] ?? {
+      wordId,
+      box: 0,
+      lastSeenAt: 0,
+      nextReviewAt: 0,
+      timesSeen: 0,
+      timesCorrect: 0,
     };
 
+    current.timesSeen += 1;
+    if (accuracy >= 80 && rating !== 'unknown') {
+      current.timesCorrect += 1;
+    }
+    current.lastSeenAt = now;
+
     if (rating === 'unknown') {
-      current.box = 0;
-      current.nextReviewAt = Date.now();
+      // Reset to Box 1 and mark immediately due so it stays in the Leitner queue
+      current.box = 1;
+      current.nextReviewAt = now;
     } else if (rating === 'hard') {
       current.box = 1;
-      current.nextReviewAt = Date.now() + intervals.hard;
+      current.nextReviewAt = now + 1 * DAY_MS;
     } else if (rating === 'medium') {
-      current.box = 2;
-      current.nextReviewAt = Date.now() + intervals.medium;
+      current.box = Math.min(Math.max(2, current.box), 3);
+      current.nextReviewAt = now + 3 * DAY_MS;
     } else if (rating === 'easy') {
       current.box = Math.max(3, current.box + 1);
-      // Box 3: 7 days, 4: 14, 5: 30, 6: 60, 7+: 120
-      let days = 7;
-      if (current.box === 4) days = 14;
-      else if (current.box === 5) days = 30;
-      else if (current.box === 6) days = 60;
-      else if (current.box >= 7) days = 120;
-      current.nextReviewAt = Date.now() + (days * 24 * 60 * 60 * 1000);
+      // Box 3: 7d, Box 4: 14d, Box 5: 30d, Box 6: 60d, Box 7+: 120d
+      const daysByBox: Record<number, number> = {
+        3: 7,
+        4: 14,
+        5: 30,
+        6: 60,
+      };
+      const days = daysByBox[current.box] ?? 120;
+      current.nextReviewAt = now + days * DAY_MS;
     }
 
     all[wordId] = current;
     this.saveProgress(all);
-  }
+  },
 };

@@ -1,5 +1,5 @@
-import React, { useMemo } from 'react';
-import { BookOpen, CalendarCheck } from 'lucide-react';
+import React from 'react';
+import { BookOpen, CalendarCheck, Play, Sparkles } from 'lucide-react';
 import {
   book1Vocab,
   book2Vocab,
@@ -12,62 +12,88 @@ import {
 import { vocabProgressService } from '../../services/vocabProgressService';
 
 interface Props {
-  onBack: () => void;
   onSelectBook: (bookId: number) => void;
   onStartReview: (reviewWords: EEWWord[]) => void;
 }
 
 const books = [
-  { id: 1, title: 'Book 1', vocab: book1Vocab },
-  { id: 2, title: 'Book 2', vocab: book2Vocab },
-  { id: 3, title: 'Book 3', vocab: book3Vocab },
-  { id: 4, title: 'Book 4', vocab: book4Vocab },
-  { id: 5, title: 'Book 5', vocab: book5Vocab },
-  { id: 6, title: 'Book 6', vocab: book6Vocab },
+  { id: 1, title: 'Book 1', subtitle: 'Foundation', vocab: book1Vocab },
+  { id: 2, title: 'Book 2', subtitle: 'Elementary', vocab: book2Vocab },
+  { id: 3, title: 'Book 3', subtitle: 'Intermediate', vocab: book3Vocab },
+  { id: 4, title: 'Book 4', subtitle: 'Upper-Int', vocab: book4Vocab },
+  { id: 5, title: 'Book 5', subtitle: 'Advanced', vocab: book5Vocab },
+  { id: 6, title: 'Book 6', subtitle: 'Mastery', vocab: book6Vocab },
 ];
 
 export const VocabDashboard: React.FC<Props> = ({ onSelectBook, onStartReview }) => {
-  const allProgress = useMemo(() => vocabProgressService.getAllProgress(), []);
-
+  const allProgress = vocabProgressService.getAllProgress();
   const now = Date.now();
+
   const reviewWords: EEWWord[] = [];
+  let totalStudied = 0;
+  let totalMastered = 0;
 
   books.forEach((book) => {
     book.vocab.forEach((w) => {
       const p = allProgress[w.id];
-      if (p && p.box > 0 && p.nextReviewAt <= now) {
-        reviewWords.push(w);
+      if (p && p.box > 0) {
+        totalStudied++;
+        if (p.box >= 5) totalMastered++;
+        if (p.nextReviewAt <= now) {
+          reviewWords.push(w);
+        }
       }
     });
+  });
+
+  // Sort review words so oldest/most overdue come first
+  reviewWords.sort((a, b) => {
+    const pa = allProgress[a.id]?.nextReviewAt ?? 0;
+    const pb = allProgress[b.id]?.nextReviewAt ?? 0;
+    return pa - pb;
   });
 
   return (
     <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-8">
       {/* Header */}
-      <div className="text-center space-y-1">
-        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
-          4000 Essential English Words
-        </h1>
-        <p className="text-sm text-zinc-400 font-persian" dir="rtl">
-          یادگیری و تایپ ۴۰۰۰ لغت ضروری انگلیسی با سیستم مرور لایتنر
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-app-main">
+            4000 Essential English Words
+          </h1>
+          <p className="text-sm text-app-muted font-persian mt-1" dir="rtl">
+            یادگیری، تایپ و مرور لغات ضروری انگلیسی با سیستم لایتنر
+          </p>
+        </div>
+
+        <div className="flex items-center gap-3 self-start sm:self-auto">
+          <div className="px-3.5 py-2 rounded-xl bg-app-card border border-app text-xs font-semibold flex items-center gap-2">
+            <Sparkles className="w-4 h-4 text-[var(--accent-text)]" />
+            <span className="text-app-muted">Studied:</span>
+            <span className="font-mono text-app-main">{totalStudied}</span>
+          </div>
+          <div className="px-3.5 py-2 rounded-xl bg-app-card border border-app text-xs font-semibold flex items-center gap-2">
+            <span className="text-app-muted">Mastered:</span>
+            <span className="font-mono text-emerald-500">{totalMastered}</span>
+          </div>
+        </div>
       </div>
 
-      {/* Compact Leitner Review Banner */}
+      {/* Leitner Review Card */}
       <div
-        className="p-5 sm:p-6 rounded-2xl bg-app-card border border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm"
+        className="p-5 sm:p-6 rounded-2xl bg-app-card border border-app flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 shadow-sm"
         dir="rtl"
       >
-        <div className="flex items-center gap-4 text-center sm:text-right">
-          <div className="w-12 h-12 rounded-xl bg-cyan-500/15 text-cyan-400 flex items-center justify-center shrink-0">
+        <div className="flex items-center gap-4">
+          <div className="w-12 h-12 rounded-2xl bg-[var(--accent-soft)] text-[var(--accent-text)] flex items-center justify-center shrink-0">
             <CalendarCheck className="w-6 h-6" />
           </div>
           <div>
-            <h2 className="text-base sm:text-lg font-bold">مرور روزانه (لایتنر)</h2>
-            <p className="text-xs sm:text-sm text-zinc-400 mt-0.5">
+            <h2 className="text-base sm:text-lg font-bold text-app-main">مرور روزانه (جعبه لایتنر)</h2>
+            <p className="text-xs sm:text-sm text-app-muted mt-0.5">
               {reviewWords.length > 0
-                ? `${reviewWords.length} لغت آماده مرور است`
-                : 'همه لغات مرور شده‌اند!'}
+                ? `${reviewWords.length} لغت به زمان مرور رسیده‌اند`
+                : 'در حال حاضر هیچ لغتی برای مرور وجود ندارد'}
             </p>
           </div>
         </div>
@@ -75,21 +101,26 @@ export const VocabDashboard: React.FC<Props> = ({ onSelectBook, onStartReview })
         <button
           disabled={reviewWords.length === 0}
           onClick={() => onStartReview(reviewWords)}
-          className={`w-full sm:w-auto px-6 py-3 rounded-xl font-bold text-sm transition-all cursor-pointer ${
+          className={`px-6 py-3 rounded-xl font-bold text-sm transition-all flex items-center justify-center gap-2 shrink-0 ${
             reviewWords.length > 0
-              ? 'bg-cyan-500 hover:bg-cyan-400 text-slate-950 shadow-md'
-              : 'bg-white/5 text-zinc-500 cursor-not-allowed'
+              ? 'bg-[var(--accent)] hover:opacity-90 active:scale-[0.98] text-white shadow-md cursor-pointer'
+              : 'bg-app-elevated text-app-muted opacity-60 cursor-not-allowed'
           }`}
         >
-          شروع مرور ({reviewWords.length})
+          <Play className="w-4 h-4 fill-current" />
+          <span>شروع مرور ({reviewWords.length})</span>
         </button>
       </div>
 
-      {/* 6-Book Grid */}
+      {/* 6 Books Grid */}
       <div className="space-y-4">
-        <h3 className="text-lg font-bold font-persian text-right" dir="rtl">
-          کتاب‌های ۴۰۰۰ لغت
-        </h3>
+        <div className="flex items-center justify-between" dir="rtl">
+          <h3 className="text-base sm:text-lg font-bold text-app-main font-persian">
+            انتخاب کتاب برای یادگیری
+          </h3>
+          <span className="text-xs text-app-muted font-persian">۶ کتاب • ۴۰۰۰ لغت</span>
+        </div>
+
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
           {books.map((book) => {
             let studied = 0;
@@ -100,7 +131,7 @@ export const VocabDashboard: React.FC<Props> = ({ onSelectBook, onStartReview })
               const p = allProgress[w.id];
               if (p && p.box > 0) {
                 studied++;
-                if (p.box >= 4) mastered++;
+                if (p.box >= 5) mastered++;
                 if (p.nextReviewAt <= now) due++;
               }
             });
@@ -111,35 +142,45 @@ export const VocabDashboard: React.FC<Props> = ({ onSelectBook, onStartReview })
               <button
                 key={book.id}
                 onClick={() => onSelectBook(book.id)}
-                className="p-5 rounded-2xl bg-app-card border border-white/10 hover:border-cyan-500/40 transition-all text-left group cursor-pointer flex flex-col gap-4"
+                className="p-5 rounded-2xl bg-app-card border border-app hover:border-[var(--accent)] transition-all text-left group cursor-pointer flex flex-col gap-4 shadow-sm hover:shadow-md active:scale-[0.99]"
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-cyan-500/15 text-cyan-400 flex items-center justify-center">
+                    <div className="w-11 h-11 rounded-xl bg-[var(--accent-soft)] text-[var(--accent-text)] flex items-center justify-center shrink-0">
                       <BookOpen className="w-5 h-5" />
                     </div>
                     <div>
-                      <div className="font-bold text-base group-hover:text-cyan-400 transition-colors">
+                      <div className="font-bold text-base text-app-main group-hover:text-[var(--accent-text)] transition-colors">
                         {book.title}
                       </div>
-                      <div className="text-xs text-zinc-400">{book.vocab.length} words</div>
+                      <div className="text-xs text-app-muted">
+                        {book.subtitle} • {book.vocab.length} words
+                      </div>
                     </div>
                   </div>
-                  <span className="text-xs font-mono font-semibold text-cyan-400">{pct}%</span>
+                  <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-app-elevated text-[var(--accent-text)]">
+                    {pct}%
+                  </span>
                 </div>
 
-                {/* Progress bar */}
-                <div className="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+                {/* Progress Bar */}
+                <div className="w-full h-2 rounded-full bg-app-elevated overflow-hidden">
                   <div
-                    className="h-full bg-cyan-500 rounded-full transition-all duration-300"
+                    className="h-full bg-[var(--accent)] rounded-full transition-all duration-300"
                     style={{ width: `${pct}%` }}
                   />
                 </div>
 
-                <div className="flex items-center justify-between text-xs text-zinc-400 pt-1">
-                  <span>Studied: <strong className="text-white font-mono">{studied}</strong></span>
-                  <span>Due: <strong className="text-amber-400 font-mono">{due}</strong></span>
-                  <span>Mastered: <strong className="text-emerald-400 font-mono">{mastered}</strong></span>
+                <div className="flex items-center justify-between text-xs text-app-muted pt-0.5">
+                  <span>
+                    New: <strong className="text-app-main font-mono">{book.vocab.length - studied}</strong>
+                  </span>
+                  <span>
+                    Due: <strong className="text-amber-500 font-mono">{due}</strong>
+                  </span>
+                  <span>
+                    Mastered: <strong className="text-emerald-500 font-mono">{mastered}</strong>
+                  </span>
                 </div>
               </button>
             );

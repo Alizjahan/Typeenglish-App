@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Volume2, ArrowLeft, Image as ImageIcon } from 'lucide-react';
+import { Volume2, ArrowLeft, Image as ImageIcon, ChevronLeft, ChevronRight, Lightbulb } from 'lucide-react';
 import { EEWWord } from '../../data/vocabulary/eew_books';
 import { TypingEngine } from '../typing/TypingEngine';
 import { vocabProgressService, Rating } from '../../services/vocabProgressService';
@@ -7,26 +7,26 @@ import { VocabularyMediaService } from '../../services/vocabularyMediaService';
 
 const extractWordMeaning = (meaningFa: string) => {
   if (!meaningFa) return '';
-  let s = meaningFa.replace(/^یک\s+/, '').replace(/^(?:«|")([^»"]+)(?:»|")/, '$1');
-  
+  const s = meaningFa.replace(/^یک\s+/, '').replace(/^(?:«|")([^»"]+)(?:»|")/, '$1');
+
   const cues = [
     'یعنی', 'به معنای', 'به معنی', 'نوعی', 'یکی از',
     'کسی است', 'چیزی است', 'وسیله‌ای است', 'شهری است',
     'ماه', 'وعده', 'احساسی', 'یک چیز', 'چیزی', 'نصف', 'به کسی', 'به چیزی', 'به مکانی'
   ];
-  
+
   for (const cue of cues) {
     const idx = s.indexOf(' ' + cue);
     if (idx !== -1 && idx < 35) {
       return s.substring(0, idx).trim();
     }
   }
-  
+
   const estIdx = s.indexOf(' است');
   if (estIdx !== -1 && estIdx < 25) {
     return s.substring(0, estIdx).trim();
   }
-  
+
   return s.split(' ').slice(0, 2).join(' ');
 };
 
@@ -39,29 +39,30 @@ interface Props {
 type Step = 'typing' | 'reveal' | 'rating';
 
 export const VocabularyPlayer: React.FC<Props> = ({ words, onBack, isReviewMode = false }) => {
+  const [sessionWords, setSessionWords] = useState<EEWWord[]>(words);
+  const [requeuedIds, setRequeuedIds] = useState<Record<string, boolean>>({});
   const [currentIndex, setCurrentIndex] = useState(0);
   const [step, setStep] = useState<Step>('typing');
   const [typingStats, setTypingStats] = useState<{ accuracy: number; wpm: number } | null>(null);
   const [imageError, setImageError] = useState(false);
-  
-  const word = words[currentIndex];
 
   useEffect(() => {
-    // Reset state for new word
+    setSessionWords(words);
+    setRequeuedIds({});
+    setCurrentIndex(0);
+  }, [words]);
+
+  const word = sessionWords[currentIndex];
+
+  useEffect(() => {
     setStep('typing');
     setTypingStats(null);
     setImageError(false);
 
     if (!word) return;
 
-    // Auto-play word pronunciation
-    if (VocabularyMediaService.isAudioEnabled()) {
-      VocabularyMediaService.playWord(word.audio, word.word);
-    } else {
-      // First time, might be blocked, we still attempt
-      VocabularyMediaService.playWord(word.audio, word.word);
-    }
-    
+    VocabularyMediaService.playWord(word.audio, word.word);
+
     return () => {
       VocabularyMediaService.stop();
     };
@@ -75,10 +76,18 @@ export const VocabularyPlayer: React.FC<Props> = ({ words, onBack, isReviewMode 
   const handleRate = (rating: Rating) => {
     if (word && typingStats) {
       vocabProgressService.rateWord(word.id, rating, typingStats.accuracy);
+
+      // Re-queue unknown words once at the end of the current session
+      if (rating === 'unknown' && !requeuedIds[word.id]) {
+        setRequeuedIds((prev) => ({ ...prev, [word.id]: true }));
+        setSessionWords((prev) => [...prev, word]);
+        setCurrentIndex((prev) => prev + 1);
+        return;
+      }
     }
-    
-    if (currentIndex < words.length - 1) {
-      setCurrentIndex(prev => prev + 1);
+
+    if (currentIndex < sessionWords.length - 1) {
+      setCurrentIndex((prev) => prev + 1);
     } else {
       onBack();
     }
@@ -86,38 +95,50 @@ export const VocabularyPlayer: React.FC<Props> = ({ words, onBack, isReviewMode 
 
   if (!word) {
     return (
-      <div className="flex-1 flex flex-col items-center justify-center text-center p-8 animate-in fade-in">
-        <h2 className="text-3xl font-bold text-white mb-4">مرور امروزت کامل شده 🎉</h2>
-        <button onClick={onBack} className="px-6 py-3 bg-white/10 hover:bg-white/20 rounded-xl text-white transition-colors">بازگشت به لیست کتاب‌ها</button>
+      <div className="flex-1 flex flex-col items-center justify-center text-center p-8 min-h-[60vh]">
+        <h2 className="text-2xl sm:text-3xl font-bold text-app-main mb-4 font-persian" dir="rtl">
+          مرور امروزت کامل شده
+        </h2>
+        <button
+          onClick={onBack}
+          className="px-6 py-3 bg-[var(--accent)] text-white font-semibold rounded-xl hover:opacity-90 transition-all cursor-pointer font-persian"
+        >
+          بازگشت به لیست کتاب‌ها
+        </button>
       </div>
     );
   }
 
   return (
-    <div className="flex-1 max-w-4xl w-full mx-auto px-4 py-8 animate-in fade-in duration-300 flex flex-col">
-      <div className="flex items-center justify-between mb-6">
+    <div className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-8 flex flex-col gap-5">
+      {/* Top Navigation Bar */}
+      <div className="flex items-center justify-between gap-3">
         <button
-          onClick={() => { VocabularyMediaService.stop(); onBack(); }}
-          className="flex items-center gap-2 text-zinc-400 hover:text-white transition-colors"
+          onClick={() => {
+            VocabularyMediaService.stop();
+            onBack();
+          }}
+          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-app-card border border-app text-app-muted hover:text-app-main hover-app-elevated transition-all text-sm font-semibold cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span>{isReviewMode ? 'Back to Dashboard' : 'Back to Book'}</span>
+          <span>{isReviewMode ? 'Dashboard' : 'Books'}</span>
         </button>
 
         <div className="flex items-center gap-2 font-persian" dir="rtl">
-          <button 
+          <button
             onClick={() => {
-              if (currentIndex < words.length - 1) {
+              if (currentIndex < sessionWords.length - 1) {
                 VocabularyMediaService.stop();
                 setCurrentIndex(currentIndex + 1);
               }
             }}
-            disabled={currentIndex === words.length - 1}
-            className="px-4 py-2 rounded-lg bg-zinc-800/50 hover:bg-zinc-700 text-zinc-300 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-sm"
+            disabled={currentIndex === sessionWords.length - 1}
+            className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-app-card border border-app text-app-main hover-app-elevated disabled:opacity-40 disabled:cursor-not-allowed transition-all text-xs sm:text-sm font-semibold cursor-pointer"
           >
-            کلمه بعدی
+            <ChevronRight className="w-4 h-4" />
+            <span>بعدی</span>
           </button>
-          <button 
+          <button
             onClick={() => {
               if (currentIndex > 0) {
                 VocabularyMediaService.stop();
@@ -125,111 +146,115 @@ export const VocabularyPlayer: React.FC<Props> = ({ words, onBack, isReviewMode 
               }
             }}
             disabled={currentIndex === 0}
-            className="px-4 py-2 rounded-lg bg-zinc-800/50 hover:bg-zinc-700 text-zinc-300 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-sm"
+            className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-app-card border border-app text-app-main hover-app-elevated disabled:opacity-40 disabled:cursor-not-allowed transition-all text-xs sm:text-sm font-semibold cursor-pointer"
           >
-            کلمه قبلی
+            <span>قبلی</span>
+            <ChevronLeft className="w-4 h-4" />
           </button>
         </div>
       </div>
 
       {/* Progress Bar */}
-      <div className="flex items-center gap-4 mb-6">
-        <div className="flex-1 h-1.5 bg-zinc-800 rounded-full overflow-hidden">
-          <div 
-            className="h-full bg-cyan-500 rounded-full transition-all duration-300"
-            style={{ width: `${((currentIndex) / words.length) * 100}%` }}
+      <div className="flex items-center gap-3">
+        <div className="flex-1 h-2 bg-app-elevated rounded-full overflow-hidden">
+          <div
+            className="h-full bg-[var(--accent)] rounded-full transition-all duration-300"
+            style={{ width: `${((currentIndex + 1) / sessionWords.length) * 100}%` }}
           />
         </div>
-        <span className="text-xs font-mono text-zinc-500">
-          {currentIndex + 1} / {words.length}
+        <span className="text-xs font-mono font-semibold text-app-muted shrink-0">
+          {currentIndex + 1} / {sessionWords.length}
         </span>
       </div>
 
-      <div className="flex flex-col md:flex-row gap-6 mb-8">
+      {/* Main Word Card */}
+      <div className="flex flex-col md:flex-row gap-5">
         {/* Image Section */}
-        <div className="w-full md:w-1/3 flex flex-col">
-          <div className="aspect-square bg-zinc-900 rounded-2xl border border-white/5 overflow-hidden flex items-center justify-center relative shadow-lg">
+        <div className="w-full md:w-1/3">
+          <div className="aspect-square max-w-[260px] md:max-w-none mx-auto bg-app-card rounded-2xl border border-app overflow-hidden flex items-center justify-center relative shadow-sm">
             {word.image && !imageError ? (
-              <img 
+              <img
                 key={word.image}
-                src={VocabularyMediaService.resolveImage(word.image)} 
+                src={VocabularyMediaService.resolveImage(word.image)}
                 alt={word.word}
                 className="w-full h-full object-cover"
-                onError={(e) => {
-                  console.error("IMAGE LOAD ERROR:", {
-                    word: word.word,
-                    imagePath: word.image,
-                    resolvedImageUrl: VocabularyMediaService.resolveImage(word.image)
-                  });
-                  setImageError(true);
-                }}
+                onError={() => setImageError(true)}
               />
             ) : (
-              <div className="absolute inset-0 flex items-center justify-center bg-zinc-900">
-                <ImageIcon className="w-12 h-12 text-zinc-700" />
+              <div className="flex flex-col items-center justify-center gap-2 text-app-muted p-4">
+                <ImageIcon className="w-10 h-10 opacity-40" />
+                <span className="text-xs opacity-60 font-mono">{word.word}</span>
               </div>
             )}
           </div>
         </div>
 
         {/* Content Section */}
-        <div className="w-full md:w-2/3 flex flex-col">
-          <div className="bg-app-card rounded-2xl border border-cyan-500/10 p-6 shadow-xl relative overflow-hidden h-full flex flex-col">
-            <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/5 to-transparent pointer-events-none" />
-            
-            <div className="flex justify-between items-start mb-6">
+        <div className="w-full md:w-2/3">
+          <div className="bg-app-card rounded-2xl border border-app p-5 sm:p-6 shadow-sm h-full flex flex-col gap-5">
+            {/* Word + IPA + Audio */}
+            <div className="flex justify-between items-start gap-4">
               <div>
-                <h2 className="text-4xl font-bold text-white mb-2">{word.word}</h2>
-                <p className="text-cyan-400 font-mono text-lg">{word.ipa}</p>
+                <h2 className="text-3xl sm:text-4xl font-bold text-app-main tracking-tight">
+                  {word.word}
+                </h2>
+                <p className="text-[var(--accent-text)] font-mono text-base sm:text-lg mt-1">
+                  /{word.ipa}/
+                </p>
               </div>
-              <button 
+              <button
                 onClick={() => {
                   VocabularyMediaService.unlockAudio();
                   VocabularyMediaService.playWord(word.audio, word.word);
                 }}
-                className="p-3 rounded-xl bg-cyan-500/10 text-cyan-400 hover:bg-cyan-500 hover:text-white transition-colors"
+                className="p-3 rounded-xl bg-[var(--accent-soft)] text-[var(--accent-text)] hover:bg-[var(--accent)] hover:text-white transition-all cursor-pointer shrink-0 active:scale-95"
                 title="Play Pronunciation"
               >
-                <Volume2 className="w-6 h-6" />
+                <Volume2 className="w-5 h-5 sm:w-6 sm:h-6" />
               </button>
             </div>
 
-            <div className="space-y-4 mb-6">
+            {/* Definitions & Hint */}
+            <div className="space-y-3">
               {word.hint && (
-                <div className="bg-yellow-500/10 border border-yellow-500/20 rounded-xl p-4 flex gap-3 items-start relative z-10">
-                  <div className="text-yellow-500 mt-1">💡</div>
-                  <div>
-                    <div className="text-xs text-yellow-500/70 uppercase font-bold tracking-wider mb-1">Hint / راهنما</div>
-                    <p className="text-yellow-200/90 text-sm leading-relaxed" dangerouslySetInnerHTML={{ __html: word.hint }} />
-                  </div>
+                <div className="bg-amber-500/10 border border-amber-500/25 rounded-xl p-3.5 flex gap-3 items-start">
+                  <Lightbulb className="w-4 h-4 text-amber-500 mt-0.5 shrink-0" />
+                  <p
+                    className="text-app-main text-sm leading-relaxed"
+                    dangerouslySetInnerHTML={{ __html: word.hint }}
+                  />
                 </div>
               )}
 
-              <div className="bg-white/5 rounded-xl p-4">
-                <p className="text-zinc-300 text-lg leading-relaxed" dangerouslySetInnerHTML={{ __html: word.definitionEn }} />
+              <div className="bg-app-elevated rounded-xl p-4">
+                <p
+                  className="text-app-main text-base sm:text-lg leading-relaxed"
+                  dangerouslySetInnerHTML={{ __html: word.definitionEn }}
+                />
               </div>
-              
-              <div className="bg-cyan-950/20 border border-cyan-500/10 rounded-xl p-4 relative group">
-                <div className="flex justify-between items-start gap-4">
-                  <p className="text-cyan-200 text-lg italic leading-relaxed" dangerouslySetInnerHTML={{ __html: word.exampleEn }} />
-                  <button 
-                    onClick={() => {
-                      VocabularyMediaService.unlockAudio();
-                      VocabularyMediaService.playExample(word.exampleAudio, word.exampleEn);
-                    }}
-                    className="p-2 shrink-0 rounded-lg bg-cyan-900/30 text-cyan-400 hover:bg-cyan-500 hover:text-white transition-colors"
-                    title="Play Example"
-                  >
-                    <Volume2 className="w-4 h-4" />
-                  </button>
-                </div>
+
+              <div className="bg-[var(--accent-soft)] border border-[var(--accent)]/20 rounded-xl p-4 flex justify-between items-start gap-3">
+                <p
+                  className="text-app-main text-base sm:text-lg italic leading-relaxed"
+                  dangerouslySetInnerHTML={{ __html: word.exampleEn }}
+                />
+                <button
+                  onClick={() => {
+                    VocabularyMediaService.unlockAudio();
+                    VocabularyMediaService.playExample(word.exampleAudio, word.exampleEn);
+                  }}
+                  className="p-2 shrink-0 rounded-lg bg-app-card text-[var(--accent-text)] hover:bg-[var(--accent)] hover:text-white transition-all cursor-pointer active:scale-95"
+                  title="Play Example"
+                >
+                  <Volume2 className="w-4 h-4" />
+                </button>
               </div>
             </div>
 
-            {/* Typing Area */}
-            <div className="mt-auto">
+            {/* Untouched Typing Engine + Bottom Keyboard */}
+            <div className="mt-auto pt-2">
               <TypingEngine
-                key={word.id}
+                key={`${word.id}-${currentIndex}`}
                 targetText={word.word}
                 onComplete={handleTypingComplete}
               />
@@ -238,76 +263,95 @@ export const VocabularyPlayer: React.FC<Props> = ({ words, onBack, isReviewMode 
         </div>
       </div>
 
-      {/* Meaning & Rating Section */}
+      {/* Reveal & Leitner Rating Section */}
       <div className="w-full flex flex-col items-center">
         {step === 'reveal' && (
-          <div className="w-full flex flex-col items-center animate-in slide-in-from-bottom-4">
-            <p className="text-zinc-400 mb-4 font-persian" dir="rtl">معنیش یادت میاد؟</p>
+          <div className="w-full max-w-md flex flex-col items-center gap-3 py-2">
+            <p className="text-sm text-app-muted font-persian" dir="rtl">
+              معنی کلمه رو یادت میاد؟
+            </p>
             <button
               onClick={() => setStep('rating')}
-              className="w-full max-w-md py-4 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-lg transition-all shadow-lg shadow-cyan-500/20 font-persian"
+              className="w-full py-3.5 px-6 rounded-xl bg-[var(--accent)] hover:opacity-90 active:scale-[0.99] text-white font-bold text-base transition-all shadow-md font-persian cursor-pointer"
               dir="rtl"
             >
-              نمایش معنی
+              نمایش معنی و ثبت در لایتنر
             </button>
           </div>
         )}
 
         {step === 'rating' && (
-          <div className="w-full animate-in fade-in slide-in-from-bottom-8 duration-500">
+          <div className="w-full space-y-5">
             {/* Revealed Meaning */}
-            <div className="w-full bg-app-card border border-white/10 rounded-2xl p-6 mb-8 text-right font-persian shadow-2xl space-y-6" dir="rtl">
+            <div
+              className="w-full bg-app-card border border-app rounded-2xl p-5 sm:p-6 text-right font-persian shadow-sm space-y-4"
+              dir="rtl"
+            >
               <div>
-                <div className="text-sm text-cyan-500/70 mb-2 font-bold tracking-wide">ترجمه کلمه</div>
-                <h3 className="text-3xl font-bold text-white leading-relaxed">{extractWordMeaning(word.meaningFa)}</h3>
+                <div className="text-xs text-[var(--accent-text)] mb-1 font-bold">ترجمه کلمه</div>
+                <h3 className="text-2xl sm:text-3xl font-bold text-app-main leading-relaxed">
+                  {extractWordMeaning(word.meaningFa)}
+                </h3>
               </div>
-              
-              <div className="w-full h-px bg-white/5" />
+
+              <div className="w-full h-px bg-app-elevated" />
 
               <div>
-                <div className="text-sm text-cyan-500/70 mb-2 font-bold tracking-wide">ترجمه تعریف (معنی)</div>
-                <h3 className="text-xl font-bold text-cyan-400 leading-relaxed" dangerouslySetInnerHTML={{ __html: word.meaningFa }} />
+                <div className="text-xs text-[var(--accent-text)] mb-1 font-bold">توضیح فارسی</div>
+                <p
+                  className="text-base sm:text-lg font-medium text-app-main leading-relaxed"
+                  dangerouslySetInnerHTML={{ __html: word.meaningFa }}
+                />
               </div>
-              
-              <div className="w-full h-px bg-white/5" />
-              
+
+              <div className="w-full h-px bg-app-elevated" />
+
               <div>
-                <div className="text-sm text-zinc-500 mb-2 font-bold tracking-wide">ترجمه مثال</div>
-                <p className="text-lg text-zinc-300 leading-relaxed" dangerouslySetInnerHTML={{ __html: word.exampleFa }} />
+                <div className="text-xs text-app-muted mb-1 font-bold">ترجمه مثال</div>
+                <p
+                  className="text-sm sm:text-base text-app-muted leading-relaxed"
+                  dangerouslySetInnerHTML={{ __html: word.exampleFa }}
+                />
               </div>
             </div>
 
-            {/* 4-Level Leitner Buttons */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 max-w-4xl mx-auto font-persian" dir="rtl">
+            {/* 4-Level Leitner Rating Buttons */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 font-persian" dir="rtl">
               <button
                 onClick={() => handleRate('unknown')}
-                className="py-4 px-2 rounded-xl bg-red-950/40 hover:bg-red-900 border border-red-500/30 text-red-200 transition-colors font-medium text-lg"
+                className="p-3.5 rounded-xl bg-rose-500/12 hover:bg-rose-500/20 border border-rose-500/35 text-rose-500 transition-all cursor-pointer active:scale-[0.98] flex flex-col items-center gap-1"
               >
-                اصلاً بلد نبودم
+                <span className="font-bold text-sm sm:text-base">اصلاً بلد نبودم</span>
+                <span className="text-[11px] opacity-80">تکرار در همین جلسه</span>
               </button>
+
               <button
                 onClick={() => handleRate('hard')}
-                className="py-4 px-2 rounded-xl bg-orange-950/40 hover:bg-orange-900 border border-orange-500/30 text-orange-200 transition-colors font-medium text-lg"
+                className="p-3.5 rounded-xl bg-amber-500/12 hover:bg-amber-500/20 border border-amber-500/35 text-amber-500 transition-all cursor-pointer active:scale-[0.98] flex flex-col items-center gap-1"
               >
-                سخت بود
+                <span className="font-bold text-sm sm:text-base">سخت بود</span>
+                <span className="text-[11px] opacity-80">مرور فردا (۱ روز)</span>
               </button>
+
               <button
                 onClick={() => handleRate('medium')}
-                className="py-4 px-2 rounded-xl bg-blue-950/40 hover:bg-blue-900 border border-blue-500/30 text-blue-200 transition-colors font-medium text-lg"
+                className="p-3.5 rounded-xl bg-sky-500/12 hover:bg-sky-500/20 border border-sky-500/35 text-sky-500 transition-all cursor-pointer active:scale-[0.98] flex flex-col items-center gap-1"
               >
-                متوسط بود
+                <span className="font-bold text-sm sm:text-base">متوسط بود</span>
+                <span className="text-[11px] opacity-80">مرور ۳ روز دیگر</span>
               </button>
+
               <button
                 onClick={() => handleRate('easy')}
-                className="py-4 px-2 rounded-xl bg-emerald-950/40 hover:bg-emerald-900 border border-emerald-500/30 text-emerald-200 transition-colors font-medium text-lg"
+                className="p-3.5 rounded-xl bg-emerald-500/12 hover:bg-emerald-500/20 border border-emerald-500/35 text-emerald-500 transition-all cursor-pointer active:scale-[0.98] flex flex-col items-center gap-1"
               >
-                خیلی راحت بود
+                <span className="font-bold text-sm sm:text-base">خیلی راحت بود</span>
+                <span className="text-[11px] opacity-80">مرور ۷+ روز دیگر</span>
               </button>
             </div>
           </div>
         )}
       </div>
-
     </div>
   );
 };
