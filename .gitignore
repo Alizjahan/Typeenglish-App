@@ -64,3 +64,7 @@ full-app/
 _archive/
 
 *.apkg
+
+*.zip
+words_to_tts.tsv
+mac_tts.sh
