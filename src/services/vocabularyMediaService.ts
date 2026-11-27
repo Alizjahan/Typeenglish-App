@@ -8,7 +8,8 @@ export class VocabularyMediaService {
   }
 
   static resolveAudio(filename: string): string {
-    return `./media/vocab/${encodeURIComponent(filename)}`;
+    const wavName = filename.replace(/\.mp3$/i, '.wav');
+    return `./media/vocab_tts/${encodeURIComponent(wavName)}`;
   }
 
   // Interaction unlocker
