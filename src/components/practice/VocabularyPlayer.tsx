@@ -15,11 +15,54 @@ interface Props {
 
 type Step = 'typing' | 'reveal' | 'rating';
 
+const RATING_OPTIONS: {
+  rating: Rating;
+  keyNum: string;
+  label: string;
+  interval: string;
+  dotClass: string;
+  hoverClass: string;
+}[] = [
+  {
+    rating: 'unknown',
+    keyNum: '1',
+    label: 'اصلاً بلد نبودم',
+    interval: 'همین جلسه',
+    dotClass: 'bg-rose-500',
+    hoverClass: 'hover:bg-rose-500/10 hover:border-rose-500/40',
+  },
+  {
+    rating: 'hard',
+    keyNum: '2',
+    label: 'سخت بود',
+    interval: '۱ روز دیگر',
+    dotClass: 'bg-amber-500',
+    hoverClass: 'hover:bg-amber-500/10 hover:border-amber-500/40',
+  },
+  {
+    rating: 'medium',
+    keyNum: '3',
+    label: 'متوسط بود',
+    interval: '۳ روز دیگر',
+    dotClass: 'bg-sky-500',
+    hoverClass: 'hover:bg-sky-500/10 hover:border-sky-500/40',
+  },
+  {
+    rating: 'easy',
+    keyNum: '4',
+    label: 'خیلی راحت بود',
+    interval: '۷+ روز دیگر',
+    dotClass: 'bg-emerald-500',
+    hoverClass: 'hover:bg-emerald-500/10 hover:border-emerald-500/40',
+  },
+];
+
 export const VocabularyPlayer: React.FC<Props> = ({ words, onBack, isReviewMode = false }) => {
   const [sessionWords, setSessionWords] = useState<EEWWord[]>(words);
   const [requeuedIds, setRequeuedIds] = useState<Record<string, boolean>>({});
   const [currentIndex, setCurrentIndex] = useState(0);
   const [step, setStep] = useState<Step>('typing');
+  const [selectedRatingIdx, setSelectedRatingIdx] = useState<number>(0);
   const [typingStats, setTypingStats] = useState<{ accuracy: number; wpm: number } | null>(null);
   const [imageError, setImageError] = useState(false);
 
@@ -46,16 +89,40 @@ export const VocabularyPlayer: React.FC<Props> = ({ words, onBack, isReviewMode 
   }, [currentIndex, word]);
 
   useEffect(() => {
-    if (step !== 'reveal') return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        setStep('rating');
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [step]);
+    if (step === 'reveal') {
+      const handleRevealKey = (e: KeyboardEvent) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          setSelectedRatingIdx(0);
+          setStep('rating');
+        }
+      };
+      window.addEventListener('keydown', handleRevealKey);
+      return () => window.removeEventListener('keydown', handleRevealKey);
+    }
+
+    if (step === 'rating') {
+      const handleRatingKey = (e: KeyboardEvent) => {
+        if (e.key >= '1' && e.key <= '4') {
+          e.preventDefault();
+          const opt = RATING_OPTIONS[Number(e.key) - 1];
+          if (opt) handleRate(opt.rating);
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          setSelectedRatingIdx((prev) => (prev + 1) % RATING_OPTIONS.length);
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          setSelectedRatingIdx((prev) => (prev - 1 + RATING_OPTIONS.length) % RATING_OPTIONS.length);
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          const opt = RATING_OPTIONS[selectedRatingIdx];
+          if (opt) handleRate(opt.rating);
+        }
+      };
+      window.addEventListener('keydown', handleRatingKey);
+      return () => window.removeEventListener('keydown', handleRatingKey);
+    }
+  }, [step, selectedRatingIdx, currentIndex, word, typingStats]);
 
   const handleTypingComplete = (stats: { accuracy: number; wpm: number; mistakesCount: number; timeSpentSeconds: number }) => {
     sfxEngine.play('success');
@@ -340,49 +407,33 @@ export const VocabularyPlayer: React.FC<Props> = ({ words, onBack, isReviewMode 
 
             {/* 4-Level Leitner Rating Buttons */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 font-persian" dir="rtl">
-              <button
-                onClick={() => handleRate('unknown')}
-                className="py-3 px-3 rounded-2xl bg-app-card hover:bg-rose-500/10 border border-app hover:border-rose-500/40 text-app-main transition-all cursor-pointer active:scale-[0.98] flex flex-col items-center gap-1"
-              >
-                <div className="flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-rose-500" />
-                  <span className="font-semibold text-sm">اصلاً بلد نبودم</span>
-                </div>
-                <span className="text-[11px] text-app-muted">همین جلسه</span>
-              </button>
-
-              <button
-                onClick={() => handleRate('hard')}
-                className="py-3 px-3 rounded-2xl bg-app-card hover:bg-amber-500/10 border border-app hover:border-amber-500/40 text-app-main transition-all cursor-pointer active:scale-[0.98] flex flex-col items-center gap-1"
-              >
-                <div className="flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-amber-500" />
-                  <span className="font-semibold text-sm">سخت بود</span>
-                </div>
-                <span className="text-[11px] text-app-muted">۱ روز دیگر</span>
-              </button>
-
-              <button
-                onClick={() => handleRate('medium')}
-                className="py-3 px-3 rounded-2xl bg-app-card hover:bg-sky-500/10 border border-app hover:border-sky-500/40 text-app-main transition-all cursor-pointer active:scale-[0.98] flex flex-col items-center gap-1"
-              >
-                <div className="flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-sky-500" />
-                  <span className="font-semibold text-sm">متوسط بود</span>
-                </div>
-                <span className="text-[11px] text-app-muted">۳ روز دیگر</span>
-              </button>
-
-              <button
-                onClick={() => handleRate('easy')}
-                className="py-3 px-3 rounded-2xl bg-app-card hover:bg-emerald-500/10 border border-app hover:border-emerald-500/40 text-app-main transition-all cursor-pointer active:scale-[0.98] flex flex-col items-center gap-1"
-              >
-                <div className="flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                  <span className="font-semibold text-sm">خیلی راحت بود</span>
-                </div>
-                <span className="text-[11px] text-app-muted">۷+ روز دیگر</span>
-              </button>
+              {RATING_OPTIONS.map((opt, idx) => {
+                const isSelected = selectedRatingIdx === idx;
+                return (
+                  <button
+                    key={opt.rating}
+                    type="button"
+                    onClick={() => handleRate(opt.rating)}
+                    onMouseEnter={() => setSelectedRatingIdx(idx)}
+                    className={`relative py-3 px-3 rounded-2xl bg-app-card border text-app-main transition-all cursor-pointer active:scale-[0.98] flex flex-col items-center gap-1 ${
+                      opt.hoverClass
+                    } ${
+                      isSelected
+                        ? 'border-[var(--accent)] ring-2 ring-[var(--accent)]/35'
+                        : 'border-app'
+                    }`}
+                  >
+                    <span className="absolute top-2 left-2.5 font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-app-elevated text-app-muted">
+                      {opt.keyNum}
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <span className={`w-2 h-2 rounded-full ${opt.dotClass}`} />
+                      <span className="font-semibold text-sm">{opt.label}</span>
+                    </div>
+                    <span className="text-[11px] text-app-muted">{opt.interval}</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
         )}
