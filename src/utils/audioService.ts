@@ -1,6 +1,29 @@
 class AudioPool {
+  private pools: Record<string, HTMLAudioElement[]> = {};
+  private currentIndexes: Record<string, number> = {};
+  private poolSize = 4;
   public isMuted: boolean = false;
   private ctx: AudioContext | null = null;
+
+  private volumeMap: Record<string, number> = {
+    'mech-1': 0.55,
+    'mech-2': 0.55,
+    'mech-3': 0.55,
+    'mech-4': 0.55,
+    'mech-5': 0.55,
+    'mech-6': 0.55,
+    'mech-7': 0.55,
+    'wrong': 0.35,
+  };
+
+  constructor() {
+    if (typeof window !== 'undefined') {
+      for (let i = 1; i <= 7; i++) {
+        this.preload(`mech-${i}`, `./sounds/mech-${i}.wav`);
+      }
+      this.preload('wrong', './sounds/wrong.wav');
+    }
+  }
 
   private getContext(): AudioContext | null {
     if (typeof window === 'undefined') return null;
@@ -16,82 +39,65 @@ class AudioPool {
     return this.ctx;
   }
 
-  preload(_key: string, _src: string) {
-    // Synthesized via Web Audio API; no external files needed.
+  preload(key: string, src: string) {
+    if (typeof Audio === 'undefined') return;
+    if (!this.pools[key]) {
+      this.pools[key] = [];
+      this.currentIndexes[key] = 0;
+      for (let i = 0; i < this.poolSize; i++) {
+        const audio = new Audio(src);
+        audio.volume = this.volumeMap[key] ?? 0.5;
+        audio.preload = 'auto';
+        this.pools[key].push(audio);
+      }
+    }
+  }
+
+  private playSuccessChime() {
+    const ctx = this.getContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    const notes = [587.33, 880]; // D5 -> A5 crisp chime
+    notes.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      const start = now + idx * 0.065;
+      osc.frequency.setValueAtTime(freq, start);
+      gain.gain.setValueAtTime(0.14, start);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.18);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + 0.18);
+    });
   }
 
   play(key: string) {
     if (this.isMuted) return;
-    const ctx = this.getContext();
-    if (!ctx) return;
 
-    const now = ctx.currentTime;
-
-    if (key === 'wrong') {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(150, now);
-      osc.frequency.exponentialRampToValueAtTime(95, now + 0.1);
-      gain.gain.setValueAtTime(0.14, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now);
-      osc.stop(now + 0.1);
+    if (key === 'success' || key === 'star') {
+      this.playSuccessChime();
       return;
     }
 
-    if (key === 'star') {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(587.33, now);
-      osc.frequency.setValueAtTime(880, now + 0.07);
-      gain.gain.setValueAtTime(0.16, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now);
-      osc.stop(now + 0.22);
-      return;
+    // Spread mech-* calls across all 7 real NK Creams recordings for natural variety
+    let resolvedKey = key;
+    if (key.startsWith('mech-')) {
+      const n = Math.floor(Math.random() * 7) + 1;
+      resolvedKey = `mech-${n}`;
     }
 
-    // Mechanical switch sound: distinct pitch per mech-1..mech-5 + tactile thock
-    const keyPitchMap: Record<string, number> = {
-      'mech-1': 520,
-      'mech-2': 590,
-      'mech-3': 660,
-      'mech-4': 740,
-      'mech-5': 820,
-    };
-    const clickFreq = keyPitchMap[key] || 620;
+    const pool = this.pools[resolvedKey];
+    if (!pool || pool.length === 0) return;
 
-    // 1. Crisp switch click
-    const clickOsc = ctx.createOscillator();
-    const clickGain = ctx.createGain();
-    clickOsc.type = 'square';
-    clickOsc.frequency.setValueAtTime(clickFreq, now);
-    clickOsc.frequency.exponentialRampToValueAtTime(180, now + 0.022);
-    clickGain.gain.setValueAtTime(0.09, now);
-    clickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.022);
-    clickOsc.connect(clickGain);
-    clickGain.connect(ctx.destination);
-    clickOsc.start(now);
-    clickOsc.stop(now + 0.022);
+    const index = this.currentIndexes[resolvedKey] ?? 0;
+    const audio = pool[index];
+    this.currentIndexes[resolvedKey] = (index + 1) % pool.length;
 
-    // 2. Bottom-out mechanical thock
-    const thockOsc = ctx.createOscillator();
-    const thockGain = ctx.createGain();
-    thockOsc.type = 'triangle';
-    thockOsc.frequency.setValueAtTime(140, now);
-    thockOsc.frequency.exponentialRampToValueAtTime(55, now + 0.045);
-    thockGain.gain.setValueAtTime(0.16, now);
-    thockGain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
-    thockOsc.connect(thockGain);
-    thockGain.connect(ctx.destination);
-    thockOsc.start(now);
-    thockOsc.stop(now + 0.045);
+    audio.currentTime = 0;
+    audio.play().catch(() => {});
   }
 }
 

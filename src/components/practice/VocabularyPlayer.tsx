@@ -4,6 +4,7 @@ import { EEWWord } from '../../data/vocabulary/eew_books';
 import { TypingEngine } from '../typing/TypingEngine';
 import { vocabProgressService, Rating } from '../../services/vocabProgressService';
 import { VocabularyMediaService } from '../../services/vocabularyMediaService';
+import { sfxEngine } from '../../utils/audioService';
 
 const extractWordMeaning = (meaningFa: string) => {
   if (!meaningFa) return '';
@@ -69,6 +70,7 @@ export const VocabularyPlayer: React.FC<Props> = ({ words, onBack, isReviewMode 
   }, [currentIndex, word]);
 
   const handleTypingComplete = (stats: { accuracy: number; wpm: number; mistakesCount: number; timeSpentSeconds: number }) => {
+    sfxEngine.play('success');
     setTypingStats({ accuracy: stats.accuracy, wpm: stats.wpm });
     setStep('reveal');
   };
@@ -118,13 +120,13 @@ export const VocabularyPlayer: React.FC<Props> = ({ words, onBack, isReviewMode 
             VocabularyMediaService.stop();
             onBack();
           }}
-          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-app-card border border-app text-app-muted hover:text-app-main hover-app-elevated transition-all text-sm font-semibold cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-app-card/80 border border-app text-app-muted hover:text-app-main hover-app-elevated transition-all text-xs sm:text-sm font-medium cursor-pointer"
         >
-          <ArrowLeft className="w-4 h-4" />
+          <ArrowLeft className="w-3.5 h-3.5" />
           <span>{isReviewMode ? 'Dashboard' : 'Books'}</span>
         </button>
 
-        <div className="flex items-center gap-2 font-persian" dir="rtl">
+        <div className="flex items-center gap-1.5 font-persian" dir="rtl">
           <button
             onClick={() => {
               if (currentIndex < sessionWords.length - 1) {
@@ -133,9 +135,9 @@ export const VocabularyPlayer: React.FC<Props> = ({ words, onBack, isReviewMode 
               }
             }}
             disabled={currentIndex === sessionWords.length - 1}
-            className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-app-card border border-app text-app-main hover-app-elevated disabled:opacity-40 disabled:cursor-not-allowed transition-all text-xs sm:text-sm font-semibold cursor-pointer"
+            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-app-card/80 border border-app text-app-muted hover:text-app-main hover-app-elevated disabled:opacity-35 disabled:cursor-not-allowed transition-all text-xs font-medium cursor-pointer"
           >
-            <ChevronRight className="w-4 h-4" />
+            <ChevronRight className="w-3.5 h-3.5" />
             <span>بعدی</span>
           </button>
           <button
@@ -146,10 +148,10 @@ export const VocabularyPlayer: React.FC<Props> = ({ words, onBack, isReviewMode 
               }
             }}
             disabled={currentIndex === 0}
-            className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-app-card border border-app text-app-main hover-app-elevated disabled:opacity-40 disabled:cursor-not-allowed transition-all text-xs sm:text-sm font-semibold cursor-pointer"
+            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-app-card/80 border border-app text-app-muted hover:text-app-main hover-app-elevated disabled:opacity-35 disabled:cursor-not-allowed transition-all text-xs font-medium cursor-pointer"
           >
             <span>قبلی</span>
-            <ChevronLeft className="w-4 h-4" />
+            <ChevronLeft className="w-3.5 h-3.5" />
           </button>
         </div>
       </div>
@@ -266,13 +268,13 @@ export const VocabularyPlayer: React.FC<Props> = ({ words, onBack, isReviewMode 
       {/* Reveal & Leitner Rating Section */}
       <div className="w-full flex flex-col items-center">
         {step === 'reveal' && (
-          <div className="w-full max-w-md flex flex-col items-center gap-3 py-2">
-            <p className="text-sm text-app-muted font-persian" dir="rtl">
+          <div className="w-full max-w-sm flex flex-col items-center gap-2.5 py-2">
+            <p className="text-xs text-app-muted font-persian" dir="rtl">
               معنی کلمه رو یادت میاد؟
             </p>
             <button
               onClick={() => setStep('rating')}
-              className="w-full py-3.5 px-6 rounded-xl bg-[var(--accent)] hover:opacity-90 active:scale-[0.99] text-white font-bold text-base transition-all shadow-md font-persian cursor-pointer"
+              className="w-full py-3 px-6 rounded-full bg-[var(--accent)] hover:opacity-90 active:scale-[0.98] text-white font-semibold text-sm sm:text-base transition-all shadow-sm font-persian cursor-pointer"
               dir="rtl"
             >
               نمایش معنی و ثبت در لایتنر
@@ -316,37 +318,37 @@ export const VocabularyPlayer: React.FC<Props> = ({ words, onBack, isReviewMode 
             </div>
 
             {/* 4-Level Leitner Rating Buttons */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 font-persian" dir="rtl">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 font-persian" dir="rtl">
               <button
                 onClick={() => handleRate('unknown')}
-                className="p-3.5 rounded-xl bg-rose-500/12 hover:bg-rose-500/20 border border-rose-500/35 text-rose-500 transition-all cursor-pointer active:scale-[0.98] flex flex-col items-center gap-1"
+                className="py-3 px-3 rounded-2xl bg-app-card hover:bg-rose-500/10 border border-rose-500/30 text-rose-500 transition-all cursor-pointer active:scale-[0.98] flex flex-col items-center gap-0.5"
               >
-                <span className="font-bold text-sm sm:text-base">اصلاً بلد نبودم</span>
-                <span className="text-[11px] opacity-80">تکرار در همین جلسه</span>
+                <span className="font-semibold text-sm">اصلاً بلد نبودم</span>
+                <span className="text-[11px] opacity-75">همین جلسه</span>
               </button>
 
               <button
                 onClick={() => handleRate('hard')}
-                className="p-3.5 rounded-xl bg-amber-500/12 hover:bg-amber-500/20 border border-amber-500/35 text-amber-500 transition-all cursor-pointer active:scale-[0.98] flex flex-col items-center gap-1"
+                className="py-3 px-3 rounded-2xl bg-app-card hover:bg-amber-500/10 border border-amber-500/30 text-amber-500 transition-all cursor-pointer active:scale-[0.98] flex flex-col items-center gap-0.5"
               >
-                <span className="font-bold text-sm sm:text-base">سخت بود</span>
-                <span className="text-[11px] opacity-80">مرور فردا (۱ روز)</span>
+                <span className="font-semibold text-sm">سخت بود</span>
+                <span className="text-[11px] opacity-75">۱ روز دیگر</span>
               </button>
 
               <button
                 onClick={() => handleRate('medium')}
-                className="p-3.5 rounded-xl bg-sky-500/12 hover:bg-sky-500/20 border border-sky-500/35 text-sky-500 transition-all cursor-pointer active:scale-[0.98] flex flex-col items-center gap-1"
+                className="py-3 px-3 rounded-2xl bg-app-card hover:bg-sky-500/10 border border-sky-500/30 text-sky-500 transition-all cursor-pointer active:scale-[0.98] flex flex-col items-center gap-0.5"
               >
-                <span className="font-bold text-sm sm:text-base">متوسط بود</span>
-                <span className="text-[11px] opacity-80">مرور ۳ روز دیگر</span>
+                <span className="font-semibold text-sm">متوسط بود</span>
+                <span className="text-[11px] opacity-75">۳ روز دیگر</span>
               </button>
 
               <button
                 onClick={() => handleRate('easy')}
-                className="p-3.5 rounded-xl bg-emerald-500/12 hover:bg-emerald-500/20 border border-emerald-500/35 text-emerald-500 transition-all cursor-pointer active:scale-[0.98] flex flex-col items-center gap-1"
+                className="py-3 px-3 rounded-2xl bg-app-card hover:bg-emerald-500/10 border border-emerald-500/30 text-emerald-500 transition-all cursor-pointer active:scale-[0.98] flex flex-col items-center gap-0.5"
               >
-                <span className="font-bold text-sm sm:text-base">خیلی راحت بود</span>
-                <span className="text-[11px] opacity-80">مرور ۷+ روز دیگر</span>
+                <span className="font-semibold text-sm">خیلی راحت بود</span>
+                <span className="text-[11px] opacity-75">۷+ روز دیگر</span>
               </button>
             </div>
           </div>
