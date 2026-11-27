@@ -85,9 +85,9 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
 
   return (
     <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 flex flex-col gap-6 pb-24">
-      <div>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <h1 className="text-2xl sm:text-3xl font-bold text-app-main">Profile & Settings</h1>
-        <p className="text-sm text-app-muted font-persian mt-1" dir="rtl">
+        <p className="text-sm text-app-muted font-persian" dir="rtl">
           تنظیمات ظاهر، آمار یادگیری ۴۰۰۰ لغت و پشتیبان‌گیری
         </p>
       </div>
@@ -184,14 +184,16 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
       </div>
 
       {/* Theme & Backup */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch">
         {/* 4 Themes (2 Dark + 2 Light) */}
-        <div className="p-5 sm:p-6 rounded-2xl bg-app-card border border-app shadow-sm">
-          <h2 className="text-base sm:text-lg font-bold text-app-main mb-1">App Theme</h2>
-          <p className="text-xs sm:text-sm text-app-muted mb-4 font-persian" dir="rtl">
-            انتخاب تم روشن یا تیره
-          </p>
-          <div className="grid grid-cols-2 gap-3">
+        <div className="p-5 sm:p-6 rounded-2xl bg-app-card border border-app shadow-sm flex flex-col justify-between gap-4">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-base sm:text-lg font-bold text-app-main">App Theme</h2>
+            <span className="text-xs text-app-muted font-persian" dir="rtl">
+              انتخاب تم روشن یا تیره
+            </span>
+          </div>
+          <div className="grid grid-cols-2 gap-2.5">
             {THEMES.map((t) => {
               const currentTheme = user.settings.appTheme || 'dark-midnight';
               const isSelected =
@@ -211,10 +213,10 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                 >
                   <div className="flex items-center gap-2.5">
                     <span
-                      className="w-5 h-5 rounded-full border border-black/20 shrink-0 flex items-center justify-center"
+                      className="w-4 h-4 rounded-full border border-black/20 shrink-0 flex items-center justify-center"
                       style={{ backgroundColor: t.bg }}
                     >
-                      <span className="w-2 h-2 rounded-full" style={{ backgroundColor: t.accent }} />
+                      <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: t.accent }} />
                     </span>
                     <span className="text-xs sm:text-sm">{t.label}</span>
                   </div>
@@ -226,39 +228,45 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         </div>
 
         {/* Backup & Restore */}
-        <div className="p-5 sm:p-6 rounded-2xl bg-app-card border border-app shadow-sm">
-          <h2 className="text-base sm:text-lg font-bold text-app-main mb-1">Local Backup</h2>
-          <p className="text-xs sm:text-sm text-app-muted mb-4 font-persian leading-relaxed" dir="rtl">
-            داده‌های شما فقط در مرورگر ذخیره می‌شوند. می‌توانید خروجی بگیرید یا بازیابی کنید.
-          </p>
-
-          {importMessage && (
-            <p className="text-xs sm:text-sm font-semibold text-[var(--accent-text)] mb-3 font-persian" dir="rtl">
-              {importMessage}
+        <div className="p-5 sm:p-6 rounded-2xl bg-app-card border border-app shadow-sm flex flex-col justify-between gap-4">
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-base sm:text-lg font-bold text-app-main">Local Backup</h2>
+              <span className="text-xs text-app-muted font-persian" dir="rtl">
+                ذخیره در مرورگر
+              </span>
+            </div>
+            <p className="text-xs text-app-muted font-persian leading-relaxed text-right" dir="rtl">
+              داده‌های شما فقط در مرورگر ذخیره می‌شوند. می‌توانید خروجی بگیرید یا بازیابی کنید.
             </p>
-          )}
+            {importMessage && (
+              <p className="text-xs font-semibold text-[var(--accent-text)] font-persian text-right" dir="rtl">
+                {importMessage}
+              </p>
+            )}
+          </div>
 
-          <div className="flex flex-wrap gap-2.5">
+          <div className="grid grid-cols-3 gap-2.5">
             <button
               onClick={handleExportData}
-              className="px-4 py-2.5 rounded-xl bg-app-elevated hover-app-elevated border border-app text-app-main text-xs sm:text-sm font-semibold transition-colors flex items-center gap-2 cursor-pointer"
+              className="py-3 px-3 rounded-xl bg-app-elevated hover-app-elevated border border-app text-app-main text-xs sm:text-sm font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
             >
-              <Download className="w-4 h-4 text-[var(--accent-text)]" />
-              <span>Export JSON</span>
+              <Download className="w-4 h-4 text-[var(--accent-text)] shrink-0" />
+              <span>Export</span>
             </button>
             <button
               onClick={() => fileInputRef.current?.click()}
-              className="px-4 py-2.5 rounded-xl bg-app-elevated hover-app-elevated border border-app text-app-main text-xs sm:text-sm font-semibold transition-colors flex items-center gap-2 cursor-pointer"
+              className="py-3 px-3 rounded-xl bg-app-elevated hover-app-elevated border border-app text-app-main text-xs sm:text-sm font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
             >
-              <Upload className="w-4 h-4 text-emerald-500" />
+              <Upload className="w-4 h-4 text-emerald-500 shrink-0" />
               <span>Restore</span>
             </button>
             <input ref={fileInputRef} type="file" accept=".json" onChange={handleImportFile} className="hidden" />
             <button
               onClick={handleResetData}
-              className="px-4 py-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/25 text-rose-500 text-xs sm:text-sm font-semibold transition-colors flex items-center gap-2 cursor-pointer ml-auto"
+              className="py-3 px-3 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/25 text-rose-500 text-xs sm:text-sm font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
             >
-              <RotateCcw className="w-4 h-4" />
+              <RotateCcw className="w-4 h-4 shrink-0" />
               <span>Reset</span>
             </button>
           </div>
