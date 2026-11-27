@@ -61,6 +61,9 @@ export class VocabularyMediaService {
       await audio.play();
       this.audioEnabled = true;
     } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        return;
+      }
       const isAutoplayBlocked =
         err instanceof DOMException && err.name === 'NotAllowedError';
       if (isAutoplayBlocked) {
