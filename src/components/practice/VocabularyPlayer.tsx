@@ -1,67 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { Volume2, ArrowLeft, Image as ImageIcon, ChevronLeft, ChevronRight, Lightbulb } from 'lucide-react';
 import { EEWWord } from '../../data/vocabulary/eew_books';
+import { WORD_TRANSLATIONS_FA } from '../../data/vocabulary/word_translations_fa';
 import { TypingEngine } from '../typing/TypingEngine';
 import { vocabProgressService, Rating } from '../../services/vocabProgressService';
 import { VocabularyMediaService } from '../../services/vocabularyMediaService';
 import { sfxEngine } from '../../utils/audioService';
-
-const extractWordMeaning = (meaningFa: string) => {
-  if (!meaningFa) return '';
-  const s = meaningFa
-    .replace(/<[^>]*>?/gm, '')
-    .replace(/^یک\s+/, '')
-    .replace(/^(?:«|")([^»"]+)(?:»|")/, '$1')
-    .trim();
-
-  // Handle conditional definitions like "اگر چیزی وحشتناک باشد..." or "وقتی یک نفر نگران است..."
-  const condMatch = s.match(
-    /^(?:اگر|وقتی|هنگامی|زمانی که|هرگاه)\s+(?:که\s+)?(?:یک\s+)?(?:چیزی|کسی|نفر|صدایی|مردم|افراد|شخصی|شخص|چیز|مکانی|جایی)\s+([^،.]+?)\s+(?:باشد|است|باشند|هست|هستند|شود|می‌شود|اتفاق بیفتد|اتفاق می‌افتد)/
-  );
-  if (condMatch && condMatch[1]) {
-    const candidate = condMatch[1].trim();
-    if (candidate.split(' ').length <= 3) {
-      return candidate;
-    }
-  }
-
-  // Handle relative definitions like "چیزی که مُدی است، ..."
-  const relMatch = s.match(/^(?:چیزی|کسی|شخصی|مکانی)\s+که\s+([^،.]+?)\s+(?:است|باشد)/);
-  if (relMatch && relMatch[1]) {
-    const candidate = relMatch[1].trim();
-    if (candidate.split(' ').length <= 3) {
-      return candidate;
-    }
-  }
-
-  const cues = [
-    'یعنی', 'به معنای', 'به معنی', 'عبارت است', 'گفته می‌شود', 'توصیف می‌کند', 'نشان می‌دهد',
-    'نوعی', 'یکی از', 'کسی است', 'شخصی است', 'فردی است', 'چیزی است', 'وسیله‌ای است',
-    'ماده‌ای است', 'ساختمانی است', 'حالتی است', 'احساسی است', 'صدایی است', 'مکانی است',
-    'جایی است', 'زمانی است', 'کاری است', 'عملی است', 'روشی است', 'راهی است', 'پولی است',
-    'گروهی است', 'بخشی است', 'حیوانی است', 'گیاهی است', 'غذایی است', 'کلمه‌ای است',
-    'شهری است', 'ماه ', 'وعده ', 'یک چیز', 'نصف ', 'به کسی', 'به چیزی', 'به مکانی', 'به حالتی'
-  ];
-
-  let earliestIdx = -1;
-  for (const cue of cues) {
-    const idx = s.indexOf(' ' + cue);
-    if (idx > 0 && idx < 40 && (earliestIdx === -1 || idx < earliestIdx)) {
-      earliestIdx = idx;
-    }
-  }
-
-  if (earliestIdx !== -1) {
-    return s.substring(0, earliestIdx).trim();
-  }
-
-  const estIdx = s.indexOf(' است');
-  if (estIdx > 0 && estIdx < 25) {
-    return s.substring(0, estIdx).trim();
-  }
-
-  return s.split(' ').slice(0, 2).join(' ');
-};
 
 interface Props {
   words: EEWWord[];
@@ -331,7 +275,7 @@ export const VocabularyPlayer: React.FC<Props> = ({ words, onBack, isReviewMode 
             >
               <span className="text-xs font-bold text-app-muted shrink-0">ترجمه کلمه</span>
               <h3 className="text-xl sm:text-2xl font-bold text-app-main">
-                {extractWordMeaning(word.meaningFa)}
+                {WORD_TRANSLATIONS_FA[word.word] ?? word.word}
               </h3>
             </div>
 
