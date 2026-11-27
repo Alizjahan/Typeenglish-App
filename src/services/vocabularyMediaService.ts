@@ -4,11 +4,11 @@ export class VocabularyMediaService {
 
   // Resolvers
   static resolveImage(filename: string): string {
-    return `/media/vocab/${encodeURIComponent(filename)}`;
+    return `./media/vocab/${encodeURIComponent(filename)}`;
   }
 
   static resolveAudio(filename: string): string {
-    return `/media/vocab/${encodeURIComponent(filename)}`;
+    return `./media/vocab/${encodeURIComponent(filename)}`;
   }
 
   // Interaction unlocker

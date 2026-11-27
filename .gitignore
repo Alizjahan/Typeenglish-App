@@ -62,3 +62,5 @@ generate_grammar_data.js
 
 full-app/
 _archive/
+
+*.apkg
