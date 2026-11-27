@@ -423,11 +423,12 @@ export const VocabularyPlayer: React.FC<Props> = ({ words, onBack, isReviewMode 
                         : 'border-app'
                     }`}
                   >
-                    <span className="absolute top-2 left-2.5 font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-app-elevated text-app-muted">
-                      {opt.keyNum}
-                    </span>
-                    <div className="flex items-center gap-1.5">
-                      <span className={`w-2 h-2 rounded-full ${opt.dotClass}`} />
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={`w-5 h-5 rounded-full ${opt.dotClass} text-white font-mono text-[11px] font-bold flex items-center justify-center shrink-0`}
+                      >
+                        {opt.keyNum}
+                      </span>
                       <span className="font-semibold text-sm">{opt.label}</span>
                     </div>
                     <span className="text-[11px] text-app-muted">{opt.interval}</span>
