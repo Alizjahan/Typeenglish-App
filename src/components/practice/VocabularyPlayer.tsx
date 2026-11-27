@@ -8,23 +8,35 @@ import { sfxEngine } from '../../utils/audioService';
 
 const extractWordMeaning = (meaningFa: string) => {
   if (!meaningFa) return '';
-  const s = meaningFa.replace(/^یک\s+/, '').replace(/^(?:«|")([^»"]+)(?:»|")/, '$1');
+  const s = meaningFa
+    .replace(/<[^>]*>?/gm, '')
+    .replace(/^یک\s+/, '')
+    .replace(/^(?:«|")([^»"]+)(?:»|")/, '$1')
+    .trim();
 
   const cues = [
-    'یعنی', 'به معنای', 'به معنی', 'نوعی', 'یکی از',
-    'کسی است', 'چیزی است', 'وسیله‌ای است', 'شهری است',
-    'ماه', 'وعده', 'احساسی', 'یک چیز', 'چیزی', 'نصف', 'به کسی', 'به چیزی', 'به مکانی'
+    'یعنی', 'به معنای', 'به معنی', 'عبارت است', 'گفته می‌شود', 'توصیف می‌کند', 'نشان می‌دهد',
+    'نوعی', 'یکی از', 'کسی است', 'شخصی است', 'فردی است', 'چیزی است', 'وسیله‌ای است',
+    'ماده‌ای است', 'ساختمانی است', 'حالتی است', 'احساسی است', 'صدایی است', 'مکانی است',
+    'جایی است', 'زمانی است', 'کاری است', 'عملی است', 'روشی است', 'راهی است', 'پولی است',
+    'گروهی است', 'بخشی است', 'حیوانی است', 'گیاهی است', 'غذایی است', 'کلمه‌ای است',
+    'شهری است', 'ماه ', 'وعده ', 'یک چیز', 'نصف ', 'به کسی', 'به چیزی', 'به مکانی', 'به حالتی'
   ];
 
+  let earliestIdx = -1;
   for (const cue of cues) {
     const idx = s.indexOf(' ' + cue);
-    if (idx !== -1 && idx < 35) {
-      return s.substring(0, idx).trim();
+    if (idx > 0 && idx < 40 && (earliestIdx === -1 || idx < earliestIdx)) {
+      earliestIdx = idx;
     }
   }
 
+  if (earliestIdx !== -1) {
+    return s.substring(0, earliestIdx).trim();
+  }
+
   const estIdx = s.indexOf(' است');
-  if (estIdx !== -1 && estIdx < 25) {
+  if (estIdx > 0 && estIdx < 25) {
     return s.substring(0, estIdx).trim();
   }
 
