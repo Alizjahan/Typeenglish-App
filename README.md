@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="header.jpg" alt="4000 Essential English Words Banner" width="100%" />
+  <img src="header1.jpg" alt="4000 Essential English Words Banner" width="100%" />
 </p>
 
 <h1 align="center">4000 Essential English Words — Typing & Vocabulary App</h1>
@@ -18,7 +18,7 @@
 </p>
 
 > [!NOTE]
-> This repository is streamlined exclusively for the **4000 Essential English Words** curriculum (`4000-words-app/`) and is pre-configured with relative asset paths (`base: './'`) for seamless **GitHub Pages** deployment.
+> This repository is streamlined exclusively for the **4000 Essential English Words** curriculum and is pre-configured with relative asset paths (`base: './'`) for seamless **GitHub Pages** deployment.
 
 ---
 
@@ -42,7 +42,6 @@ Learning vocabulary is most effective when paired with active recall and muscle 
 - **Persistence:** Browser `localStorage` with JSON backup/restore
 
 ```text
-4000-words-app/
 ├── public/               # Static assets & fonts
 ├── src/
 │   ├── components/       # UI screens (VocabDashboard, VocabularyPlayer, ReviewScreen, ProfileScreen)
@@ -55,7 +54,6 @@ Learning vocabulary is most effective when paired with active recall and muscle 
 ## Installation & Setup
 
 ```bash
-cd 4000-words-app
 npm install
 npm run dev
 ```
@@ -65,11 +63,10 @@ npm run dev
 To build the production bundle for **GitHub Pages**:
 
 ```bash
-cd 4000-words-app
 npm run build
 ```
 
-The static output is generated in `4000-words-app/dist/` and can be deployed directly to GitHub Pages.
+The static output is generated in `dist/` and can be deployed directly to GitHub Pages.
 
 ## Maintainer
 
