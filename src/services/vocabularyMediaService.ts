@@ -8,8 +8,7 @@ export class VocabularyMediaService {
   }
 
   static resolveAudio(filename: string): string {
-    const wavName = filename.replace(/\.mp3$/i, '.wav');
-    return `./media/vocab_tts/${encodeURIComponent(wavName)}`;
+    return `./media/vocab/${encodeURIComponent(filename)}?v=2`;
   }
 
   // Interaction unlocker
@@ -60,10 +59,26 @@ export class VocabularyMediaService {
       const audio = new Audio(this.resolveAudio(filename));
       this.currentAudio = audio;
       await audio.play();
-      this.audioEnabled = true; // Auto-unlock if play succeeds
+      this.audioEnabled = true;
     } catch (err) {
-      console.warn("Audio playback failed, falling back to TTS:", err);
-      // Fallback if blocked by browser or file missing
+      const isAutoplayBlocked =
+        err instanceof DOMException && err.name === 'NotAllowedError';
+      if (isAutoplayBlocked) {
+        // Wait for first user gesture to play the real MP3 instead of falling back to robotic browser TTS
+        const playOnGesture = () => {
+          window.removeEventListener('pointerdown', playOnGesture);
+          window.removeEventListener('keydown', playOnGesture);
+          const retryAudio = new Audio(this.resolveAudio(filename));
+          this.currentAudio = retryAudio;
+          retryAudio.play().then(() => {
+            this.audioEnabled = true;
+          }).catch(() => {});
+        };
+        window.addEventListener('pointerdown', playOnGesture, { once: true });
+        window.addEventListener('keydown', playOnGesture, { once: true });
+        return;
+      }
+      console.warn("Audio file missing/failed, falling back to TTS:", err);
       this.playTTS(fallbackText, isExample);
     }
   }
