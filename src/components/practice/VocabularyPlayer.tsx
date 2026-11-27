@@ -231,7 +231,7 @@ export const VocabularyPlayer: React.FC<Props> = ({ words, onBack, isReviewMode 
             {/* Definitions & Hint */}
             <div className="space-y-3">
               {word.hint && (
-                <div className="bg-amber-500/10 border border-amber-500/25 rounded-xl p-3.5 flex gap-3 items-start">
+                <div className="bg-amber-500/10 border border-amber-500/25 rounded-xl px-4 py-3 flex gap-2.5 items-start">
                   <Lightbulb className="w-4 h-4 text-amber-500 mt-0.5 shrink-0" />
                   <p
                     className="text-app-main text-sm leading-relaxed"
@@ -240,18 +240,26 @@ export const VocabularyPlayer: React.FC<Props> = ({ words, onBack, isReviewMode 
                 </div>
               )}
 
-              <div className="bg-app-elevated rounded-xl p-4">
+              <div className="bg-indigo-500/8 border border-indigo-500/20 border-l-4 border-l-indigo-500 rounded-xl px-4 py-3.5 space-y-1">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-indigo-500">
+                  Definition
+                </div>
                 <p
-                  className="text-app-main text-base sm:text-lg leading-relaxed"
+                  className="text-app-main text-base leading-relaxed"
                   dangerouslySetInnerHTML={{ __html: word.definitionEn }}
                 />
               </div>
 
-              <div className="bg-[var(--accent-soft)] border border-[var(--accent)]/20 rounded-xl p-4 flex justify-between items-start gap-3">
-                <p
-                  className="text-app-main text-base sm:text-lg italic leading-relaxed"
-                  dangerouslySetInnerHTML={{ __html: word.exampleEn }}
-                />
+              <div className="bg-[var(--accent-soft)] border border-[var(--accent)]/20 border-l-4 border-l-[var(--accent)] rounded-xl px-4 py-3.5 flex justify-between items-start gap-3">
+                <div className="space-y-1">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--accent-text)]">
+                    Example
+                  </div>
+                  <p
+                    className="text-app-main text-base italic leading-relaxed"
+                    dangerouslySetInnerHTML={{ __html: word.exampleEn }}
+                  />
+                </div>
                 <button
                   onClick={() => {
                     VocabularyMediaService.unlockAudio();
@@ -295,35 +303,58 @@ export const VocabularyPlayer: React.FC<Props> = ({ words, onBack, isReviewMode 
         )}
 
         {step === 'rating' && (
-          <div className="w-full space-y-5">
-            {/* Revealed Meaning */}
+          <div className="w-full space-y-4">
+            {/* Headword Meaning */}
             <div
-              className="w-full bg-app-card border border-app rounded-2xl p-5 sm:p-6 text-right font-persian shadow-sm space-y-4"
+              className="w-full bg-app-card border border-app rounded-2xl px-5 py-4 text-right font-persian shadow-sm flex items-center justify-between gap-4"
               dir="rtl"
             >
-              <div>
-                <div className="text-xs text-[var(--accent-text)] mb-1 font-bold">ترجمه کلمه</div>
-                <h3 className="text-2xl sm:text-3xl font-bold text-app-main leading-relaxed">
-                  {extractWordMeaning(word.meaningFa)}
-                </h3>
-              </div>
+              <span className="text-xs font-bold text-app-muted shrink-0">ترجمه کلمه</span>
+              <h3 className="text-xl sm:text-2xl font-bold text-app-main">
+                {extractWordMeaning(word.meaningFa)}
+              </h3>
+            </div>
 
-              <div className="w-full h-px bg-app-elevated" />
-
-              <div>
-                <div className="text-xs text-[var(--accent-text)] mb-1 font-bold">توضیح فارسی</div>
+            {/* Paired Definition & Example Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {/* Definition Pair */}
+              <div className="bg-app-card border border-indigo-500/25 border-t-4 border-t-indigo-500 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col gap-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-500">
+                    Definition
+                  </span>
+                  <span className="text-xs font-bold text-indigo-500 font-persian">توضیح</span>
+                </div>
                 <p
-                  className="text-base sm:text-lg font-medium text-app-main leading-relaxed"
+                  className="text-sm text-app-muted leading-relaxed"
+                  dir="ltr"
+                  dangerouslySetInnerHTML={{ __html: word.definitionEn }}
+                />
+                <div className="w-full h-px bg-app-elevated" />
+                <p
+                  className="text-base font-medium text-app-main leading-relaxed text-right font-persian"
+                  dir="rtl"
                   dangerouslySetInnerHTML={{ __html: word.meaningFa }}
                 />
               </div>
 
-              <div className="w-full h-px bg-app-elevated" />
-
-              <div>
-                <div className="text-xs text-app-muted mb-1 font-bold">ترجمه مثال</div>
+              {/* Example Pair */}
+              <div className="bg-app-card border border-[var(--accent)]/25 border-t-4 border-t-[var(--accent)] rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col gap-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--accent-text)]">
+                    Example
+                  </span>
+                  <span className="text-xs font-bold text-[var(--accent-text)] font-persian">مثال</span>
+                </div>
                 <p
-                  className="text-sm sm:text-base text-app-muted leading-relaxed"
+                  className="text-sm italic text-app-muted leading-relaxed"
+                  dir="ltr"
+                  dangerouslySetInnerHTML={{ __html: word.exampleEn }}
+                />
+                <div className="w-full h-px bg-app-elevated" />
+                <p
+                  className="text-base font-medium text-app-main leading-relaxed text-right font-persian"
+                  dir="rtl"
                   dangerouslySetInnerHTML={{ __html: word.exampleFa }}
                 />
               </div>
