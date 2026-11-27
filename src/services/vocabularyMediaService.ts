@@ -57,6 +57,9 @@ export class VocabularyMediaService {
 
     try {
       const audio = new Audio(this.resolveAudio(filename));
+      if (isExample) {
+        audio.playbackRate = 0.85;
+      }
       this.currentAudio = audio;
       await audio.play();
       this.audioEnabled = true;
@@ -72,6 +75,9 @@ export class VocabularyMediaService {
           window.removeEventListener('pointerdown', playOnGesture);
           window.removeEventListener('keydown', playOnGesture);
           const retryAudio = new Audio(this.resolveAudio(filename));
+          if (isExample) {
+            retryAudio.playbackRate = 0.85;
+          }
           this.currentAudio = retryAudio;
           retryAudio.play().then(() => {
             this.audioEnabled = true;
