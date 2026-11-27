@@ -273,5 +273,6 @@ export const storageService = {
     localStorage.removeItem(PROGRESS_KEY);
     localStorage.removeItem(WORDS_KEY);
     localStorage.removeItem(MISTAKES_KEY);
+    localStorage.removeItem('te_vocab_progress');
   }
 };

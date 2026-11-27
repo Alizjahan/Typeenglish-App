@@ -6,13 +6,13 @@ class AudioPool {
   private ctx: AudioContext | null = null;
 
   private volumeMap: Record<string, number> = {
-    'mech-1': 0.55,
-    'mech-2': 0.55,
-    'mech-3': 0.55,
-    'mech-4': 0.55,
-    'mech-5': 0.55,
-    'mech-6': 0.55,
-    'mech-7': 0.55,
+    'mech-1': 0.7,
+    'mech-2': 0.7,
+    'mech-3': 0.7,
+    'mech-4': 0.7,
+    'mech-5': 0.7,
+    'mech-6': 0.7,
+    'mech-7': 0.7,
     'wrong': 0.35,
   };
 
