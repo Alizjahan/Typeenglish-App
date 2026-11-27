@@ -229,34 +229,34 @@ export const VocabularyPlayer: React.FC<Props> = ({ words, onBack, isReviewMode 
             </div>
 
             {/* Definitions & Hint */}
-            <div className="space-y-3">
+            <div className="space-y-2.5">
               {word.hint && (
-                <div className="bg-amber-500/10 border border-amber-500/25 rounded-xl px-4 py-3 flex gap-2.5 items-start">
+                <div className="rounded-xl bg-amber-500/8 border border-amber-500/20 px-4 py-2.5 flex gap-2.5 items-start">
                   <Lightbulb className="w-4 h-4 text-amber-500 mt-0.5 shrink-0" />
                   <p
-                    className="text-app-main text-sm leading-relaxed"
+                    className="text-app-main text-xs sm:text-sm leading-relaxed"
                     dangerouslySetInnerHTML={{ __html: word.hint }}
                   />
                 </div>
               )}
 
-              <div className="bg-indigo-500/8 border border-indigo-500/20 border-l-4 border-l-indigo-500 rounded-xl px-4 py-3.5 space-y-1">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-indigo-500">
+              <div className="rounded-xl bg-app-elevated/70 border border-app px-4 py-3 space-y-1.5">
+                <span className="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-indigo-500/15 text-indigo-500">
                   Definition
-                </div>
+                </span>
                 <p
-                  className="text-app-main text-base leading-relaxed"
+                  className="text-app-main text-sm sm:text-base leading-relaxed"
                   dangerouslySetInnerHTML={{ __html: word.definitionEn }}
                 />
               </div>
 
-              <div className="bg-[var(--accent-soft)] border border-[var(--accent)]/20 border-l-4 border-l-[var(--accent)] rounded-xl px-4 py-3.5 flex justify-between items-start gap-3">
-                <div className="space-y-1">
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--accent-text)]">
+              <div className="rounded-xl bg-[var(--accent-soft)] border border-[var(--accent)]/20 px-4 py-3 flex justify-between items-start gap-3">
+                <div className="space-y-1.5">
+                  <span className="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-[var(--accent)]/15 text-[var(--accent-text)]">
                     Example
-                  </div>
+                  </span>
                   <p
-                    className="text-app-main text-base italic leading-relaxed"
+                    className="text-app-main text-sm sm:text-base italic leading-relaxed"
                     dangerouslySetInnerHTML={{ __html: word.exampleEn }}
                   />
                 </div>
@@ -265,7 +265,7 @@ export const VocabularyPlayer: React.FC<Props> = ({ words, onBack, isReviewMode 
                     VocabularyMediaService.unlockAudio();
                     VocabularyMediaService.playExample(word.exampleAudio, word.exampleEn);
                   }}
-                  className="p-2 shrink-0 rounded-lg bg-app-card text-[var(--accent-text)] hover:bg-[var(--accent)] hover:text-white transition-all cursor-pointer active:scale-95"
+                  className="p-2 shrink-0 rounded-full bg-app-card/80 border border-app text-[var(--accent-text)] hover:bg-[var(--accent)] hover:text-white transition-all cursor-pointer active:scale-95"
                   title="Play Example"
                 >
                   <Volume2 className="w-4 h-4" />
@@ -318,12 +318,12 @@ export const VocabularyPlayer: React.FC<Props> = ({ words, onBack, isReviewMode 
             {/* Paired Definition & Example Cards */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Definition Pair */}
-              <div className="bg-app-card border border-indigo-500/25 border-t-4 border-t-indigo-500 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col gap-3">
+              <div className="bg-app-card border border-app rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col gap-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-500">
+                  <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-indigo-500/15 text-indigo-500">
                     Definition
                   </span>
-                  <span className="text-xs font-bold text-indigo-500 font-persian">توضیح</span>
+                  <span className="text-xs font-semibold text-indigo-500 font-persian">توضیح</span>
                 </div>
                 <p
                   className="text-sm text-app-muted leading-relaxed"
@@ -332,19 +332,19 @@ export const VocabularyPlayer: React.FC<Props> = ({ words, onBack, isReviewMode 
                 />
                 <div className="w-full h-px bg-app-elevated" />
                 <p
-                  className="text-base font-medium text-app-main leading-relaxed text-right font-persian"
+                  className="text-sm sm:text-base font-medium text-app-main leading-relaxed text-right font-persian"
                   dir="rtl"
                   dangerouslySetInnerHTML={{ __html: word.meaningFa }}
                 />
               </div>
 
               {/* Example Pair */}
-              <div className="bg-app-card border border-[var(--accent)]/25 border-t-4 border-t-[var(--accent)] rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col gap-3">
+              <div className="bg-app-card border border-app rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col gap-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--accent-text)]">
+                  <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-[var(--accent-soft)] text-[var(--accent-text)]">
                     Example
                   </span>
-                  <span className="text-xs font-bold text-[var(--accent-text)] font-persian">مثال</span>
+                  <span className="text-xs font-semibold text-[var(--accent-text)] font-persian">مثال</span>
                 </div>
                 <p
                   className="text-sm italic text-app-muted leading-relaxed"
@@ -353,7 +353,7 @@ export const VocabularyPlayer: React.FC<Props> = ({ words, onBack, isReviewMode 
                 />
                 <div className="w-full h-px bg-app-elevated" />
                 <p
-                  className="text-base font-medium text-app-main leading-relaxed text-right font-persian"
+                  className="text-sm sm:text-base font-medium text-app-main leading-relaxed text-right font-persian"
                   dir="rtl"
                   dangerouslySetInnerHTML={{ __html: word.exampleFa }}
                 />
@@ -364,34 +364,46 @@ export const VocabularyPlayer: React.FC<Props> = ({ words, onBack, isReviewMode 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 font-persian" dir="rtl">
               <button
                 onClick={() => handleRate('unknown')}
-                className="py-3 px-3 rounded-2xl bg-app-card hover:bg-rose-500/10 border border-rose-500/30 text-rose-500 transition-all cursor-pointer active:scale-[0.98] flex flex-col items-center gap-0.5"
+                className="py-3 px-3 rounded-2xl bg-app-card hover:bg-rose-500/10 border border-app hover:border-rose-500/40 text-app-main transition-all cursor-pointer active:scale-[0.98] flex flex-col items-center gap-1"
               >
-                <span className="font-semibold text-sm">اصلاً بلد نبودم</span>
-                <span className="text-[11px] opacity-75">همین جلسه</span>
+                <div className="flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-rose-500" />
+                  <span className="font-semibold text-sm">اصلاً بلد نبودم</span>
+                </div>
+                <span className="text-[11px] text-app-muted">همین جلسه</span>
               </button>
 
               <button
                 onClick={() => handleRate('hard')}
-                className="py-3 px-3 rounded-2xl bg-app-card hover:bg-amber-500/10 border border-amber-500/30 text-amber-500 transition-all cursor-pointer active:scale-[0.98] flex flex-col items-center gap-0.5"
+                className="py-3 px-3 rounded-2xl bg-app-card hover:bg-amber-500/10 border border-app hover:border-amber-500/40 text-app-main transition-all cursor-pointer active:scale-[0.98] flex flex-col items-center gap-1"
               >
-                <span className="font-semibold text-sm">سخت بود</span>
-                <span className="text-[11px] opacity-75">۱ روز دیگر</span>
+                <div className="flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-amber-500" />
+                  <span className="font-semibold text-sm">سخت بود</span>
+                </div>
+                <span className="text-[11px] text-app-muted">۱ روز دیگر</span>
               </button>
 
               <button
                 onClick={() => handleRate('medium')}
-                className="py-3 px-3 rounded-2xl bg-app-card hover:bg-sky-500/10 border border-sky-500/30 text-sky-500 transition-all cursor-pointer active:scale-[0.98] flex flex-col items-center gap-0.5"
+                className="py-3 px-3 rounded-2xl bg-app-card hover:bg-sky-500/10 border border-app hover:border-sky-500/40 text-app-main transition-all cursor-pointer active:scale-[0.98] flex flex-col items-center gap-1"
               >
-                <span className="font-semibold text-sm">متوسط بود</span>
-                <span className="text-[11px] opacity-75">۳ روز دیگر</span>
+                <div className="flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-sky-500" />
+                  <span className="font-semibold text-sm">متوسط بود</span>
+                </div>
+                <span className="text-[11px] text-app-muted">۳ روز دیگر</span>
               </button>
 
               <button
                 onClick={() => handleRate('easy')}
-                className="py-3 px-3 rounded-2xl bg-app-card hover:bg-emerald-500/10 border border-emerald-500/30 text-emerald-500 transition-all cursor-pointer active:scale-[0.98] flex flex-col items-center gap-0.5"
+                className="py-3 px-3 rounded-2xl bg-app-card hover:bg-emerald-500/10 border border-app hover:border-emerald-500/40 text-app-main transition-all cursor-pointer active:scale-[0.98] flex flex-col items-center gap-1"
               >
-                <span className="font-semibold text-sm">خیلی راحت بود</span>
-                <span className="text-[11px] opacity-75">۷+ روز دیگر</span>
+                <div className="flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                  <span className="font-semibold text-sm">خیلی راحت بود</span>
+                </div>
+                <span className="text-[11px] text-app-muted">۷+ روز دیگر</span>
               </button>
             </div>
           </div>

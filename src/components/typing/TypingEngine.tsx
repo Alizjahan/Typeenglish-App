@@ -177,39 +177,39 @@ export const TypingEngine: React.FC<TypingEngineProps> = ({
         disabled={isFinished}
       />
 
-      <div className="w-full max-w-3xl flex items-center justify-between text-xs text-zinc-400 mb-6 px-3 py-2 rounded-xl bg-zinc-900/50 border border-white/5">
-        <div className="flex items-center gap-4">
-          <div className="flex items-center gap-1.5">
-            <Target className="w-4 h-4 text-purple-400" />
-            <span>Accuracy:</span>
-            <span className="font-mono font-semibold text-zinc-200">{calculateLiveAccuracy()}%</span>
+      <div className="w-full max-w-3xl flex flex-wrap items-center justify-between gap-x-3 gap-y-2 text-[11px] sm:text-xs text-app-muted mb-5 px-3 py-2 rounded-xl bg-app-elevated border border-app">
+        <div className="flex items-center gap-3 whitespace-nowrap">
+          <div className="flex items-center gap-1">
+            <Target className="w-3.5 h-3.5 text-purple-500 shrink-0" />
+            <span className="hidden sm:inline">Accuracy:</span>
+            <span className="font-mono font-semibold text-app-main">{calculateLiveAccuracy()}%</span>
           </div>
-          <div className="flex items-center gap-1.5">
-            <Zap className="w-4 h-4 text-yellow-400" />
-            <span>Speed:</span>
-            <span className="font-mono font-semibold text-zinc-200">{calculateLiveWpm()} WPM</span>
+          <div className="flex items-center gap-1">
+            <Zap className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+            <span className="hidden sm:inline">Speed:</span>
+            <span className="font-mono font-semibold text-app-main">{calculateLiveWpm()} WPM</span>
           </div>
         </div>
 
-        <div className="flex items-center gap-4">
-          <label className="flex items-center gap-2 cursor-pointer hover:text-white transition-colors">
+        <div className="flex items-center gap-2.5 sm:gap-3 whitespace-nowrap">
+          <label className="flex items-center gap-1.5 cursor-pointer hover:text-app-main transition-colors">
             <input 
               type="checkbox" 
               checked={guideVisible} 
               onChange={() => setGuideVisible(!guideVisible)} 
-              className="rounded border-white/10 bg-black/50 text-purple-500 focus:ring-purple-500/50"
+              className="rounded border-app text-purple-500 focus:ring-purple-500/50"
             />
-            Show Keyboard
+            <span>Keyboard</span>
           </label>
-          <span className="font-mono text-zinc-300 ml-2">
-            {currentChars} / {targetChars}
+          <span className="font-mono text-app-muted">
+            {currentChars}/{targetChars}
           </span>
           <button
             onClick={(e) => {
               e.stopPropagation();
               resetTyping();
             }}
-            className="p-1 rounded-md text-zinc-400 hover:text-white hover:bg-white/10 transition-colors"
+            className="p-1 rounded-md text-app-muted hover:text-app-main hover:bg-white/10 transition-colors cursor-pointer"
             title="Reset typing"
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -262,13 +262,13 @@ export const TypingEngine: React.FC<TypingEngineProps> = ({
         <KeyboardGuide activeChar={targetText[userInput.length]} lastPressedKey={lastPressedKey} />
       )}
 
-      <p className="text-xs text-zinc-500 mt-4 flex items-center gap-1.5">
+      <p className="text-xs text-app-muted mt-4 flex items-center gap-1.5 font-persian" dir="rtl">
         {isFinished ? (
-          <span className="text-emerald-400 flex items-center gap-1 font-medium">
-            <CheckCircle2 className="w-4 h-4" /> Completed! Saving progress...
+          <span className="text-emerald-500 flex items-center gap-1.5 font-semibold">
+            <CheckCircle2 className="w-4 h-4" /> کلمه با موفقیت تایپ شد
           </span>
         ) : (
-          <span>Type on your keyboard to practice. Mistakes are highlighted in red.</span>
+          <span>برای تمرین شروع به تایپ کنید</span>
         )}
       </p>
     </div>
