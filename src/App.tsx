@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+﻿import { useState, useEffect } from 'react';
 import { User, UserProgress, NavigationTab } from './types';
 import { storageService } from './services/storageService';
 import { BottomNav } from './components/common/BottomNav';
@@ -32,6 +32,11 @@ export default function App() {
   const [selectedBookId, setSelectedBookId] = useState<number | null>(null);
   const [reviewWords, setReviewWords] = useState<EEWWord[] | null>(null);
 
+  useEffect(() => {
+    const theme = user.settings.appTheme || 'default';
+    document.documentElement.setAttribute('data-theme', theme);
+  }, [user.settings.appTheme]);
+
   const handleUpdateUser = (partial: Partial<User>) => {
     const updated = storageService.updateUser(partial);
     setUser(updated);
@@ -40,7 +45,10 @@ export default function App() {
   const activeWords = reviewWords ?? (selectedBookId ? BOOK_MAP[selectedBookId] : null);
 
   return (
-    <div className={`min-h-[100dvh] transition-colors duration-300 ${user.settings.appTheme || 'default'}`}>
+    <div
+      data-theme={user.settings.appTheme || 'default'}
+      className={`min-h-[100dvh] transition-colors duration-300 ${user.settings.appTheme || 'default'}`}
+    >
       <div className="flex flex-col min-h-[100dvh] max-w-[1200px] mx-auto w-full bg-app-bg text-white relative shadow-2xl overflow-hidden font-sans border-x border-white/5 selection:bg-purple-500/30">
         
         {/* Abstract Background Gradients */}
