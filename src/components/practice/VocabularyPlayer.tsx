@@ -45,6 +45,18 @@ export const VocabularyPlayer: React.FC<Props> = ({ words, onBack, isReviewMode 
     };
   }, [currentIndex, word]);
 
+  useEffect(() => {
+    if (step !== 'reveal') return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        setStep('rating');
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [step]);
+
   const handleTypingComplete = (stats: { accuracy: number; wpm: number; mistakesCount: number; timeSpentSeconds: number }) => {
     sfxEngine.play('success');
     setTypingStats({ accuracy: stats.accuracy, wpm: stats.wpm });
@@ -104,29 +116,31 @@ export const VocabularyPlayer: React.FC<Props> = ({ words, onBack, isReviewMode 
 
         <div className="flex items-center gap-1.5 font-persian" dir="rtl">
           <button
-            onClick={() => {
-              if (currentIndex < sessionWords.length - 1) {
-                VocabularyMediaService.stop();
-                setCurrentIndex(currentIndex + 1);
-              }
-            }}
-            disabled={currentIndex === sessionWords.length - 1}
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-app-card/80 border border-app text-app-muted hover:text-app-main hover-app-elevated disabled:opacity-35 disabled:cursor-not-allowed transition-all text-xs font-medium cursor-pointer"
-          >
-            <ChevronRight className="w-3.5 h-3.5" />
-            <span>بعدی</span>
-          </button>
-          <button
+            type="button"
             onClick={() => {
               if (currentIndex > 0) {
                 VocabularyMediaService.stop();
-                setCurrentIndex(currentIndex - 1);
+                setCurrentIndex((prev) => Math.max(0, prev - 1));
               }
             }}
             disabled={currentIndex === 0}
             className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-app-card/80 border border-app text-app-muted hover:text-app-main hover-app-elevated disabled:opacity-35 disabled:cursor-not-allowed transition-all text-xs font-medium cursor-pointer"
           >
+            <ChevronRight className="w-3.5 h-3.5" />
             <span>قبلی</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              if (currentIndex < sessionWords.length - 1) {
+                VocabularyMediaService.stop();
+                setCurrentIndex((prev) => Math.min(sessionWords.length - 1, prev + 1));
+              }
+            }}
+            disabled={currentIndex >= sessionWords.length - 1}
+            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-app-card/80 border border-app text-app-muted hover:text-app-main hover-app-elevated disabled:opacity-35 disabled:cursor-not-allowed transition-all text-xs font-medium cursor-pointer"
+          >
+            <span>بعدی</span>
             <ChevronLeft className="w-3.5 h-3.5" />
           </button>
         </div>
