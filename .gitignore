@@ -59,3 +59,6 @@ import_report.txt
 .oxlintrc.json
 
 generate_grammar_data.js
+
+full-app/
+_archive/
