@@ -14,6 +14,26 @@ const extractWordMeaning = (meaningFa: string) => {
     .replace(/^(?:«|")([^»"]+)(?:»|")/, '$1')
     .trim();
 
+  // Handle conditional definitions like "اگر چیزی وحشتناک باشد..." or "وقتی یک نفر نگران است..."
+  const condMatch = s.match(
+    /^(?:اگر|وقتی|هنگامی|زمانی که|هرگاه)\s+(?:که\s+)?(?:یک\s+)?(?:چیزی|کسی|نفر|صدایی|مردم|افراد|شخصی|شخص|چیز|مکانی|جایی)\s+([^،.]+?)\s+(?:باشد|است|باشند|هست|هستند|شود|می‌شود|اتفاق بیفتد|اتفاق می‌افتد)/
+  );
+  if (condMatch && condMatch[1]) {
+    const candidate = condMatch[1].trim();
+    if (candidate.split(' ').length <= 3) {
+      return candidate;
+    }
+  }
+
+  // Handle relative definitions like "چیزی که مُدی است، ..."
+  const relMatch = s.match(/^(?:چیزی|کسی|شخصی|مکانی)\s+که\s+([^،.]+?)\s+(?:است|باشد)/);
+  if (relMatch && relMatch[1]) {
+    const candidate = relMatch[1].trim();
+    if (candidate.split(' ').length <= 3) {
+      return candidate;
+    }
+  }
+
   const cues = [
     'یعنی', 'به معنای', 'به معنی', 'عبارت است', 'گفته می‌شود', 'توصیف می‌کند', 'نشان می‌دهد',
     'نوعی', 'یکی از', 'کسی است', 'شخصی است', 'فردی است', 'چیزی است', 'وسیله‌ای است',
