@@ -2,7 +2,7 @@ import React, { useState, useRef, useMemo } from 'react';
 import { User, UserProgress } from '../../types';
 import { storageService } from '../../services/storageService';
 import { vocabProgressService } from '../../services/vocabProgressService';
-import { UserCircle2, Download, Upload, RotateCcw, Clock, Flame, Target, Book, Plus, Minus, Check } from 'lucide-react';
+import { UserCircle2, Download, Upload, RotateCcw, Clock, Target, Book, Plus, Minus, Check } from 'lucide-react';
 
 interface ProfileScreenProps {
   user: User;
@@ -141,17 +141,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
       </div>
 
       {/* Stats Row */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="p-4 sm:p-5 rounded-2xl bg-app-card border border-app shadow-sm">
-          <div className="flex items-center gap-1.5 text-app-muted text-xs mb-2">
-            <Flame className="w-4 h-4 text-orange-500" />
-            <span>Streak</span>
-          </div>
-          <div className="text-2xl sm:text-3xl font-bold text-app-main font-mono">
-            {user.streak} <span className="text-xs font-normal text-app-muted">days</span>
-          </div>
-        </div>
-
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="p-4 sm:p-5 rounded-2xl bg-app-card border border-app shadow-sm">
           <div className="flex items-center gap-1.5 text-app-muted text-xs mb-2">
             <Book className="w-4 h-4 text-[var(--accent-text)]" />
@@ -195,7 +185,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           </div>
           <div className="grid grid-cols-2 gap-2.5">
             {THEMES.map((t) => {
-              const currentTheme = user.settings.appTheme || 'dark-midnight';
+              const currentTheme = user.settings.appTheme || 'light-warm';
               const isSelected =
                 currentTheme === t.id ||
                 (currentTheme === 'default' && t.id === 'dark-midnight') ||

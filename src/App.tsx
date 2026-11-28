@@ -33,7 +33,7 @@ export default function App() {
   const [isReviewMode, setIsReviewMode] = useState(false);
 
   useEffect(() => {
-    const theme = user.settings.appTheme || 'dark-midnight';
+    const theme = user.settings.appTheme || 'light-warm';
     document.documentElement.setAttribute('data-theme', theme);
   }, [user.settings.appTheme]);
 
@@ -58,7 +58,7 @@ export default function App() {
 
   return (
     <div
-      data-theme={user.settings.appTheme || 'dark-midnight'}
+      data-theme={user.settings.appTheme || 'light-warm'}
       className="min-h-[100dvh] transition-colors duration-250 bg-app-bg text-app-main"
     >
       <div className="flex flex-col min-h-[100dvh] w-full bg-app-bg relative overflow-hidden font-sans selection:bg-cyan-500/30">

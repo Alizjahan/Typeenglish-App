@@ -32,7 +32,7 @@ const defaultUser: User = {
     showPersianDefault: true,
     persianAlwaysAvailable: true,
     typingSound: true,
-    appTheme: 'default',
+    appTheme: 'light-warm',
   }
 };
 
