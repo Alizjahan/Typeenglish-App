@@ -81,9 +81,9 @@ export const VocabularyPlayer: React.FC<Props> = ({ words, onBack, isReviewMode 
 
     if (!word) return;
 
-    // Preload current example + next 2 words (images & audio) in background for instant transitions
+    // Preload current example + next 3 words (images & audio) into RAM for instant playback
     VocabularyMediaService.preload(word.image, word.audio, word.exampleAudio);
-    for (let offset = 1; offset <= 2; offset++) {
+    for (let offset = 1; offset <= 3; offset++) {
       const nextWord = sessionWords[currentIndex + offset];
       if (nextWord) {
         VocabularyMediaService.preload(nextWord.image, nextWord.audio, nextWord.exampleAudio);

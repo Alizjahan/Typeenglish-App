@@ -2,6 +2,7 @@ export class VocabularyMediaService {
   private static currentAudio: HTMLAudioElement | null = null;
   private static audioEnabled: boolean = false;
   private static preloadedUrls: Set<string> = new Set();
+  private static audioBlobCache: Map<string, string> = new Map();
 
   // Resolvers
   static resolveImage(filename: string): string {
@@ -10,6 +11,11 @@ export class VocabularyMediaService {
 
   static resolveAudio(filename: string): string {
     return `./media/vocab/${encodeURIComponent(filename)}?v=2`;
+  }
+
+  private static getPlayableAudioSrc(filename: string): string {
+    const url = this.resolveAudio(filename);
+    return this.audioBlobCache.get(url) ?? url;
   }
 
   static preload(image?: string, audio?: string, exampleAudio?: string) {
@@ -29,7 +35,14 @@ export class VocabularyMediaService {
         const audioUrl = this.resolveAudio(audioFile);
         if (!this.preloadedUrls.has(audioUrl)) {
           this.preloadedUrls.add(audioUrl);
-          fetch(audioUrl).catch(() => {});
+          fetch(audioUrl)
+            .then((res) => (res.ok ? res.blob() : null))
+            .then((blob) => {
+              if (blob) {
+                this.audioBlobCache.set(audioUrl, URL.createObjectURL(blob));
+              }
+            })
+            .catch(() => {});
         }
       }
     }
@@ -80,7 +93,7 @@ export class VocabularyMediaService {
     }
 
     try {
-      const audio = new Audio(this.resolveAudio(filename));
+      const audio = new Audio(this.getPlayableAudioSrc(filename));
       if (isExample) {
         audio.playbackRate = 0.85;
       }
@@ -98,7 +111,7 @@ export class VocabularyMediaService {
         const playOnGesture = () => {
           window.removeEventListener('pointerdown', playOnGesture);
           window.removeEventListener('keydown', playOnGesture);
-          const retryAudio = new Audio(this.resolveAudio(filename));
+          const retryAudio = new Audio(this.getPlayableAudioSrc(filename));
           if (isExample) {
             retryAudio.playbackRate = 0.85;
           }
