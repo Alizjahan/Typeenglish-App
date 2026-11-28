@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#14b8a6" />
+      <stop offset="100%" stop-color="#0f766e" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="120" fill="url(#bg)" />
+  <!-- Bold minimal open book / keycap silhouette -->
+  <path
+    d="M116 164 C168 148, 218 156, 256 184 C294 156, 344 148, 396 164 L396 352 C344 336, 294 344, 256 372 C218 344, 168 336, 116 352 Z"
+    fill="none"
+    stroke="#fffcf7"
+    stroke-width="38"
+    stroke-linejoin="round"
+    stroke-linecap="round"
+  />
+  <line x1="256" y1="184" x2="256" y2="372" stroke="#fffcf7" stroke-width="34" stroke-linecap="round" />
+</svg>
