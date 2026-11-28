@@ -1,6 +1,7 @@
 export class VocabularyMediaService {
   private static currentAudio: HTMLAudioElement | null = null;
   private static audioEnabled: boolean = false;
+  private static preloadedUrls: Set<string> = new Set();
 
   // Resolvers
   static resolveImage(filename: string): string {
@@ -9,6 +10,29 @@ export class VocabularyMediaService {
 
   static resolveAudio(filename: string): string {
     return `./media/vocab/${encodeURIComponent(filename)}?v=2`;
+  }
+
+  static preload(image?: string, audio?: string, exampleAudio?: string) {
+    if (typeof window === 'undefined') return;
+
+    if (image) {
+      const imgUrl = this.resolveImage(image);
+      if (!this.preloadedUrls.has(imgUrl)) {
+        this.preloadedUrls.add(imgUrl);
+        const img = new Image();
+        img.src = imgUrl;
+      }
+    }
+
+    for (const audioFile of [audio, exampleAudio]) {
+      if (audioFile) {
+        const audioUrl = this.resolveAudio(audioFile);
+        if (!this.preloadedUrls.has(audioUrl)) {
+          this.preloadedUrls.add(audioUrl);
+          fetch(audioUrl).catch(() => {});
+        }
+      }
+    }
   }
 
   // Interaction unlocker
