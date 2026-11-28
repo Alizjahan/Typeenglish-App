@@ -18,6 +18,7 @@ import {
   LogOut,
   RefreshCw,
   LogIn,
+  KeyRound,
 } from 'lucide-react';
 
 interface ProfileScreenProps {
@@ -48,6 +49,11 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   const [authLoading, setAuthLoading] = useState(true);
   const [syncMessage, setSyncMessage] = useState('');
   const [syncing, setSyncing] = useState(false);
+  const [showChangePassword, setShowChangePassword] = useState(false);
+  const [newPass, setNewPass] = useState('');
+  const [confirmPass, setConfirmPass] = useState('');
+  const [passBusy, setPassBusy] = useState(false);
+  const [passMsg, setPassMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
   useEffect(() => {
     let mounted = true;
@@ -103,6 +109,31 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
     await cloudSyncService.signOut();
     setCloudAccount(null);
     setSyncMessage('');
+    setShowChangePassword(false);
+  };
+
+  const handleChangePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setPassMsg(null);
+    if (newPass.length < 6) {
+      setPassMsg({ type: 'err', text: 'رمز عبور باید حداقل ۶ کاراکتر باشد.' });
+      return;
+    }
+    if (newPass !== confirmPass) {
+      setPassMsg({ type: 'err', text: 'تکرار رمز عبور مطابقت ندارد.' });
+      return;
+    }
+    setPassBusy(true);
+    try {
+      await cloudSyncService.updatePassword(newPass);
+      setNewPass('');
+      setConfirmPass('');
+      setPassMsg({ type: 'ok', text: 'رمز عبور با موفقیت تغییر یافت!' });
+    } catch (err) {
+      setPassMsg({ type: 'err', text: err instanceof Error ? err.message : 'خطا در تغییر رمز عبور' });
+    } finally {
+      setPassBusy(false);
+    }
   };
 
   const handleExportData = () => {
@@ -202,6 +233,21 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                 </button>
                 <button
                   type="button"
+                  onClick={() => {
+                    setShowChangePassword((v) => !v);
+                    setPassMsg(null);
+                  }}
+                  className={`p-2.5 rounded-xl border transition-colors cursor-pointer ${
+                    showChangePassword
+                      ? 'bg-[var(--accent-soft)] border-[var(--accent)] text-[var(--accent-text)]'
+                      : 'bg-app-elevated hover-app-elevated border-app text-app-muted hover:text-app-main'
+                  }`}
+                  title="تغییر رمز عبور"
+                >
+                  <KeyRound className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
                   onClick={handleSignOut}
                   className="p-2.5 rounded-xl bg-app-elevated hover-app-elevated border border-app text-app-muted hover:text-rose-500 transition-colors cursor-pointer"
                   title="خروج از حساب"
@@ -256,6 +302,68 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           </div>
         </div>
       </div>
+
+      {/* Change Password Panel */}
+      {cloudAccount && showChangePassword && (
+        <form
+          onSubmit={handleChangePassword}
+          className="p-5 sm:p-6 rounded-2xl bg-app-card border border-[var(--accent)]/40 shadow-sm space-y-4 font-persian"
+          dir="rtl"
+        >
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2 text-app-main font-bold text-sm sm:text-base">
+              <KeyRound className="w-4 h-4 text-[var(--accent-text)]" />
+              <span>تغییر رمز عبور حساب</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setShowChangePassword(false);
+                setPassMsg(null);
+              }}
+              className="text-xs text-app-muted hover:text-app-main cursor-pointer"
+            >
+              بستن
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input
+              type="password"
+              required
+              minLength={6}
+              placeholder="رمز عبور جدید (حداقل ۶ کاراکتر)"
+              dir="ltr"
+              value={newPass}
+              onChange={(e) => setNewPass(e.target.value)}
+              className="px-4 py-2.5 rounded-xl bg-app-elevated border border-app text-app-main text-sm outline-none focus:border-[var(--accent)]"
+            />
+            <input
+              type="password"
+              required
+              minLength={6}
+              placeholder="تکرار رمز عبور جدید"
+              dir="ltr"
+              value={confirmPass}
+              onChange={(e) => setConfirmPass(e.target.value)}
+              className="px-4 py-2.5 rounded-xl bg-app-elevated border border-app text-app-main text-sm outline-none focus:border-[var(--accent)]"
+            />
+            <button
+              type="submit"
+              disabled={passBusy}
+              className="py-2.5 px-5 rounded-xl bg-[var(--accent)] hover:opacity-90 text-white text-sm font-semibold transition-all cursor-pointer disabled:opacity-50"
+            >
+              {passBusy ? 'در حال ذخیره...' : 'ثبت رمز جدید'}
+            </button>
+          </div>
+
+          {passMsg && (
+            <p className={`text-xs font-medium ${passMsg.type === 'ok' ? 'text-emerald-500' : 'text-rose-500'}`}>
+              {passMsg.text}
+            </p>
+          )}
+        </form>
+      )}
 
       {/* Stats Row */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
