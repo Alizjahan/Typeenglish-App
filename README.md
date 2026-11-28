@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="header1.jpg" alt="4000 Essential English Words Banner" width="100%" />
+  <img src="header2.jpg" alt="4000 Essential English Words Banner" width="100%" />
 </p>
 
 <h1 align="center">4000-Words</h1>
