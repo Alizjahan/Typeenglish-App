@@ -178,6 +178,9 @@ export const storageService = {
     const current = this.getUser();
     const updated = { ...current, ...partial };
     this.saveUser(updated);
+    import('./cloudSyncService').then(({ cloudSyncService }) => {
+      cloudSyncService.scheduleAutoPush();
+    }).catch(() => {});
     return updated;
   },
 
@@ -274,5 +277,8 @@ export const storageService = {
     localStorage.removeItem(WORDS_KEY);
     localStorage.removeItem(MISTAKES_KEY);
     localStorage.removeItem('te_vocab_progress');
+    import('./cloudSyncService').then(({ cloudSyncService }) => {
+      cloudSyncService.pushToCloud().catch(() => {});
+    }).catch(() => {});
   }
 };

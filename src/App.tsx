@@ -1,7 +1,8 @@
 ﻿import { useState, useEffect } from 'react';
 import { User, UserProgress, NavigationTab } from './types';
 import { storageService } from './services/storageService';
-import { vocabProgressService } from './services/vocabProgressService';
+import { supabase } from './services/supabaseClient';
+import { cloudSyncService } from './services/cloudSyncService';
 import { BottomNav } from './components/common/BottomNav';
 import { VocabDashboard } from './components/practice/VocabDashboard';
 import { VocabularyPlayer } from './components/practice/VocabularyPlayer';
@@ -31,11 +32,46 @@ export default function App() {
   const [currentTab, setCurrentTab] = useState<NavigationTab>('practice');
   const [activeWords, setActiveWords] = useState<EEWWord[] | null>(null);
   const [isReviewMode, setIsReviewMode] = useState(false);
+  const [syncVersion, setSyncVersion] = useState(0);
+  const [isPasswordRecovery, setIsPasswordRecovery] = useState(false);
 
   useEffect(() => {
     const theme = user.settings.appTheme || 'light-warm';
     document.documentElement.setAttribute('data-theme', theme);
   }, [user.settings.appTheme]);
+
+  useEffect(() => {
+    let mounted = true;
+
+    supabase.auth.getSession().then(async ({ data }) => {
+      if (data.session?.user && mounted) {
+        await cloudSyncService.pullAndMerge(data.session.user.id);
+        if (mounted) {
+          setUser(storageService.getUser());
+          setSyncVersion((v) => v + 1);
+        }
+      }
+    });
+
+    const { data: listener } = supabase.auth.onAuthStateChange(async (event, session) => {
+      if (!mounted) return;
+      if (event === 'PASSWORD_RECOVERY') {
+        setIsPasswordRecovery(true);
+        setCurrentTab('profile');
+      } else if (event === 'SIGNED_IN' && session?.user) {
+        await cloudSyncService.pullAndMerge(session.user.id);
+        if (mounted) {
+          setUser(storageService.getUser());
+          setSyncVersion((v) => v + 1);
+        }
+      }
+    });
+
+    return () => {
+      mounted = false;
+      listener.subscription.unsubscribe();
+    };
+  }, []);
 
   const handleUpdateUser = (partial: Partial<User>) => {
     const updated = storageService.updateUser(partial);
@@ -44,9 +80,9 @@ export default function App() {
 
   const handleSelectBook = (bookId: number) => {
     const bookWords = BOOK_MAP[bookId] || [];
-    const allProgress = vocabProgressService.getAllProgress();
+    const raw = localStorage.getItem('te_vocab_progress');
+    const allProgress = raw ? JSON.parse(raw) : {};
     const unstudied = bookWords.filter((w) => !allProgress[w.id] || allProgress[w.id].box === 0);
-    // Start with unstudied words first; if all studied, allow full book practice
     setActiveWords(unstudied.length > 0 ? unstudied : bookWords);
     setIsReviewMode(false);
   };
@@ -76,6 +112,7 @@ export default function App() {
                 />
               ) : (
                 <VocabDashboard
+                  key={syncVersion}
                   onSelectBook={handleSelectBook}
                   onStartReview={handleStartReview}
                 />
@@ -84,10 +121,17 @@ export default function App() {
 
             {currentTab === 'profile' && (
               <ProfileScreen
+                key={syncVersion}
                 user={user}
                 progress={progress}
                 onUpdateUser={handleUpdateUser}
                 onOpenPlacementTest={() => {}}
+                isPasswordRecovery={isPasswordRecovery}
+                onClearPasswordRecovery={() => setIsPasswordRecovery(false)}
+                onCloudSyncComplete={() => {
+                  setUser(storageService.getUser());
+                  setSyncVersion((v) => v + 1);
+                }}
               />
             )}
           </main>

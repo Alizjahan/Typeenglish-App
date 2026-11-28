@@ -75,5 +75,8 @@ export const vocabProgressService = {
 
     all[wordId] = current;
     this.saveProgress(all);
+    import('./cloudSyncService').then(({ cloudSyncService }) => {
+      cloudSyncService.scheduleAutoPush();
+    }).catch(() => {});
   },
 };
