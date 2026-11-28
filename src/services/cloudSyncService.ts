@@ -189,7 +189,20 @@ export const cloudSyncService = {
     }
 
     const user = storageService.getUser();
-    const vocabProgress = vocabProgressService.getAllProgress();
+    const localVocab = vocabProgressService.getAllProgress();
+
+    // Always merge with latest cloud vocab_progress before upserting so one device never overwrites another
+    let mergedVocab = localVocab;
+    const { data: existing } = await supabase
+      .from('user_profiles')
+      .select('vocab_progress')
+      .eq('id', uid)
+      .maybeSingle();
+
+    if (existing?.vocab_progress) {
+      mergedVocab = mergeVocabProgress(localVocab, existing.vocab_progress as Record<string, VocabProgress>);
+      vocabProgressService.saveProgress(mergedVocab);
+    }
 
     const { error } = await supabase.from('user_profiles').upsert(
       {
@@ -201,7 +214,7 @@ export const cloudSyncService = {
           dailyGoalMinutes: user.dailyGoalMinutes,
           settings: user.settings,
         },
-        vocab_progress: vocabProgress,
+        vocab_progress: mergedVocab,
         updated_at: new Date().toISOString(),
       },
       { onConflict: 'id' }
@@ -215,7 +228,8 @@ export const cloudSyncService = {
   scheduleAutoPush(): void {
     if (pushTimer) clearTimeout(pushTimer);
     pushTimer = setTimeout(() => {
+      pushTimer = null;
       this.pushToCloud().catch(() => {});
-    }, 1500);
+    }, 300);
   },
 };

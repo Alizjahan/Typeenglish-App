@@ -89,6 +89,26 @@ export default function App() {
     };
   }, []);
 
+  // Re-sync from cloud whenever the tab/app regains focus so phone & laptop stay in sync
+  useEffect(() => {
+    if (!isLoggedIn) return;
+    const syncOnFocus = async () => {
+      if (document.visibilityState === 'hidden') return;
+      const { data } = await supabase.auth.getSession();
+      if (data.session?.user) {
+        await cloudSyncService.pullAndMerge(data.session.user.id);
+        setUser(storageService.getUser());
+        setSyncVersion((v) => v + 1);
+      }
+    };
+    window.addEventListener('focus', syncOnFocus);
+    document.addEventListener('visibilitychange', syncOnFocus);
+    return () => {
+      window.removeEventListener('focus', syncOnFocus);
+      document.removeEventListener('visibilitychange', syncOnFocus);
+    };
+  }, [isLoggedIn]);
+
   const handleUpdateUser = (partial: Partial<User>) => {
     const updated = storageService.updateUser(partial);
     setUser(updated);
