@@ -128,6 +128,10 @@ export const cloudSyncService = {
   },
 
   async signOut(): Promise<void> {
+    if (pushTimer) {
+      clearTimeout(pushTimer);
+      pushTimer = null;
+    }
     try {
       await this.pushToCloud();
     } catch {

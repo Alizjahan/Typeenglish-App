@@ -174,11 +174,11 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               </div>
             )}
             <div>
-              <h2 className="text-lg font-bold text-app-main">
-                {cloudAccount ? `@${cloudAccount.username}` : user.name}
+              <h2 className="text-lg font-bold text-app-main font-persian">
+                {cloudAccount ? `@${cloudAccount.username}` : 'کاربر مهمان'}
               </h2>
               <p className="text-xs text-app-muted mt-0.5">
-                {cloudAccount ? cloudAccount.email : 'حالت مهمان (ذخیره محلی)'}
+                {cloudAccount ? cloudAccount.email : 'فقط ذخیره محلی در این مرورگر'}
               </p>
               {syncMessage && (
                 <p className="text-xs text-emerald-500 font-persian mt-1" dir="rtl">
