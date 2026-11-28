@@ -2,7 +2,7 @@
   <img src="header1.jpg" alt="4000 Essential English Words Banner" width="100%" />
 </p>
 
-<h1 align="center">4000-words</h1>
+<h1 align="center">4000-Words</h1>
 
 <p align="center">
   A focused, lightweight web application dedicated exclusively to mastering the <strong>4000 Essential English Words</strong> through interactive typing, audio pronunciation, visual cues, and spaced repetition.
@@ -27,7 +27,7 @@
 
 ## Overview
 
-Learning vocabulary is most effective when paired with active recall and muscle memory. **4000-words** combines the complete 6-book **4000 Essential English Words** dataset with a real-time typing engine, exact Persian translations, IPA phonetics, example sentences, native audio, and a Leitner-based spaced repetition system—running 100% client-side in the browser.
+Learning vocabulary is most effective when paired with active recall and muscle memory. **4000-Words** combines the complete 6-book **4000 Essential English Words** dataset with a real-time typing engine, exact Persian translations, IPA phonetics, example sentences, native audio, and a Leitner-based spaced repetition system—running 100% client-side in the browser.
 
 ## Key Features
 
@@ -58,8 +58,8 @@ Learning vocabulary is most effective when paired with active recall and muscle 
 ## Installation & Setup
 
 ```bash
-git clone https://github.com/Alizjahan/4000-words.git
-cd 4000-words
+git clone https://github.com/Alizjahan/4000-Words.git
+cd 4000-Words
 npm install
 npm run dev
 ```
