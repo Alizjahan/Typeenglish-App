@@ -77,6 +77,9 @@ export default function App() {
         }
       } else if (event === 'SIGNED_OUT') {
         setIsLoggedIn(false);
+        setUser(storageService.getUser());
+        setSyncVersion((v) => v + 1);
+        setShowAuthModal(true);
       }
     });
 

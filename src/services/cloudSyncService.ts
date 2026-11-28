@@ -128,7 +128,17 @@ export const cloudSyncService = {
   },
 
   async signOut(): Promise<void> {
+    try {
+      await this.pushToCloud();
+    } catch {
+      // Ignore push errors if offline during sign-out
+    }
     await supabase.auth.signOut();
+    localStorage.removeItem('te_vocab_progress');
+    localStorage.removeItem('type_english_user');
+    localStorage.removeItem('type_english_progress');
+    localStorage.removeItem('type_english_words');
+    localStorage.removeItem('type_english_mistakes');
   },
 
   async pullAndMerge(userId: string): Promise<void> {
