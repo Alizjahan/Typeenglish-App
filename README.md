@@ -2,13 +2,16 @@
   <img src="header1.jpg" alt="4000 Essential English Words Banner" width="100%" />
 </p>
 
-<h1 align="center">4000 Essential English Words — Typing & Vocabulary App</h1>
+<h1 align="center">4000-words</h1>
 
 <p align="center">
-  A focused, lightweight, and bug-free web application dedicated exclusively to mastering the <strong>4000 Essential English Words</strong> through interactive typing, audio pronunciation, visual cues, and spaced repetition.
+  A focused, lightweight web application dedicated exclusively to mastering the <strong>4000 Essential English Words</strong> through interactive typing, audio pronunciation, visual cues, and spaced repetition.
 </p>
 
 <p align="center">
+  <a href="https://alizjahan.github.io/4000-words/">
+    <img src="https://img.shields.io/badge/Live_Demo-GitHub_Pages-0d9488?style=flat-square" alt="Live Demo" />
+  </a>
   <img src="https://img.shields.io/badge/release-v1.0.0-blue?style=flat-square" alt="Release" />
   <img src="https://img.shields.io/badge/license-MIT-green?style=flat-square" alt="License" />
   <img src="https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black" alt="React" />
@@ -18,35 +21,36 @@
 </p>
 
 > [!NOTE]
-> This repository is streamlined exclusively for the **4000 Essential English Words** curriculum and is pre-configured with relative asset paths (`base: './'`) for seamless **GitHub Pages** deployment.
+> Live on **GitHub Pages**: [https://alizjahan.github.io/4000-words/](https://alizjahan.github.io/4000-words/)
 
 ---
 
 ## Overview
 
-Learning vocabulary is most effective when paired with active recall and muscle memory. This application combines the complete 6-book **4000 Essential English Words** dataset with a real-time typing engine, Persian meanings, IPA phonetics, example sentences, and a Leitner-style spaced repetition review system—all running 100% client-side in the browser.
+Learning vocabulary is most effective when paired with active recall and muscle memory. **4000-words** combines the complete 6-book **4000 Essential English Words** dataset with a real-time typing engine, exact Persian translations, IPA phonetics, example sentences, native audio, and a Leitner-based spaced repetition system—running 100% client-side in the browser.
 
 ## Key Features
 
-- **Complete 6-Book Curriculum:** All 4,000 essential words organized across Books 1–6.
-- **Interactive Typing Engine:** Real-time keystroke validation with visual keyboard and finger-placement guides.
-- **Audio & Visual Learning:** Native word & example audio playback, IPA pronunciation, and contextual imagery.
-- **Persian Translations:** Clear Persian definitions and translated example sentences for every word.
-- **Spaced Repetition Review:** Built-in Leitner box tracking (`Due` & `Hard` words) in the Review tab.
-- **Customizable Themes:** Multiple built-in UI themes with local progress export/import.
+- **Complete 6-Book Curriculum:** All 3,600 essential words organized across Books 1–6.
+- **Interactive Typing Engine:** Real-time keystroke validation with Cherry MX Blue mechanical switch sounds, keyboard guide, and keyboard shortcuts (`Enter`, `1`–`4`, `ArrowLeft`/`ArrowRight`).
+- **Audio & Visual Learning:** Word & example audio playback (0.85x example speed), IPA pronunciation, and contextual imagery.
+- **Exact Persian Translations:** Dedicated Persian headword translation alongside paired English/Persian definition and example cards.
+- **Spaced Repetition Review:** Built-in Leitner box tracking (`Due` & immediate same-session re-queue for `unknown` words).
+- **4 Built-in Themes & PWA Support:** 2 Light themes (`Light Warm` default, `Light Clean`) and 2 Dark themes (`Dark Midnight`, `Dark Slate`), plus mobile home-screen installability.
 
 ## Architecture & Technical Stack
 
 - **Frontend:** React 19, TypeScript, Tailwind CSS v4, Lucide Icons
 - **Build Tool:** Vite 8 (configured with `base: './'` for GitHub Pages)
-- **Persistence:** Browser `localStorage` with JSON backup/restore
+- **Persistence:** Browser `localStorage` with JSON export/restore
 
 ```text
-├── public/               # Static assets & fonts
+4000-words/
+├── public/               # Fonts, PWA icons, mechanical sounds, and media assets
 ├── src/
-│   ├── components/       # UI screens (VocabDashboard, VocabularyPlayer, ReviewScreen, ProfileScreen)
-│   ├── data/vocabulary/  # 4000 Essential English Words dataset (eew_books.ts)
-│   ├── services/         # Progress tracking, TTS, media, and storage services
+│   ├── components/       # VocabDashboard, VocabularyPlayer, ProfileScreen, TypingEngine
+│   ├── data/vocabulary/  # 4000 Essential English Words dataset & Persian translations
+│   ├── services/         # Leitner progress, media playback, and local storage services
 │   └── types/            # TypeScript definitions
 └── vite.config.ts        # Vite + GitHub Pages configuration
 ```
@@ -54,19 +58,19 @@ Learning vocabulary is most effective when paired with active recall and muscle 
 ## Installation & Setup
 
 ```bash
+git clone https://github.com/Alizjahan/4000-words.git
+cd 4000-words
 npm install
 npm run dev
 ```
 
-## Configuration & Usage
-
-To build the production bundle for **GitHub Pages**:
+## Deployment (GitHub Pages)
 
 ```bash
 npm run build
 ```
 
-The static output is generated in `dist/` and can be deployed directly to GitHub Pages.
+The static bundle in `dist/` is deployed to the `gh-pages` branch and served at [https://alizjahan.github.io/4000-words/](https://alizjahan.github.io/4000-words/).
 
 ## Maintainer
 
