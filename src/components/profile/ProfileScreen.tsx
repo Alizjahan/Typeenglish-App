@@ -17,7 +17,7 @@ import {
   Cloud,
   LogOut,
   RefreshCw,
-  KeyRound,
+  LogIn,
 } from 'lucide-react';
 
 interface ProfileScreenProps {
@@ -25,8 +25,7 @@ interface ProfileScreenProps {
   progress: UserProgress;
   onUpdateUser: (partial: Partial<User>) => void;
   onOpenPlacementTest: () => void;
-  isPasswordRecovery?: boolean;
-  onClearPasswordRecovery?: () => void;
+  onOpenAuthModal?: () => void;
   onCloudSyncComplete?: () => void;
 }
 
@@ -37,30 +36,17 @@ const THEMES = [
   { id: 'light-warm', label: 'Light Warm', bg: '#f4efe6', accent: '#0d9488' },
 ] as const;
 
-type AuthMode = 'signin' | 'signup' | 'forgot';
-
 export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   user,
   onUpdateUser,
-  isPasswordRecovery = false,
-  onClearPasswordRecovery,
+  onOpenAuthModal,
   onCloudSyncComplete,
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [importMessage, setImportMessage] = useState<string>('');
-
-  // Cloud Auth State
   const [cloudAccount, setCloudAccount] = useState<CloudAccountInfo | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
-  const [authMode, setAuthMode] = useState<AuthMode>('signin');
-  const [identifier, setIdentifier] = useState('');
-  const [username, setUsername] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [newPassword, setNewPassword] = useState('');
-  const [authBusy, setAuthBusy] = useState(false);
-  const [authError, setAuthError] = useState('');
-  const [authSuccess, setAuthSuccess] = useState('');
+  const [syncMessage, setSyncMessage] = useState('');
   const [syncing, setSyncing] = useState(false);
 
   useEffect(() => {
@@ -95,72 +81,19 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
     return { studied, mastered, due };
   }, []);
 
-  const handleAuthSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setAuthError('');
-    setAuthSuccess('');
-    setAuthBusy(true);
-
-    try {
-      if (authMode === 'signin') {
-        await cloudSyncService.signIn(identifier, password);
-        const acc = await cloudSyncService.getCurrentAccount();
-        setCloudAccount(acc);
-        setAuthSuccess('با موفقیت وارد شدید و اطلاعات همگام‌سازی شد.');
-        onCloudSyncComplete?.();
-      } else if (authMode === 'signup') {
-        const res = await cloudSyncService.signUp(username, email, password);
-        if (res.needsEmailConfirm) {
-          setAuthSuccess('ثبت‌نام انجام شد! لطفاً ایمیل خود را تایید کنید و سپس وارد شوید.');
-          setAuthMode('signin');
-        } else {
-          const acc = await cloudSyncService.getCurrentAccount();
-          setCloudAccount(acc);
-          setAuthSuccess('حساب شما ساخته شد و پیشرفت فعلی ذخیره گردید.');
-          onCloudSyncComplete?.();
-        }
-      } else if (authMode === 'forgot') {
-        await cloudSyncService.sendPasswordReset(email);
-        setAuthSuccess('لینک تغییر رمز عبور به ایمیل پشتیبان شما ارسال شد.');
-      }
-    } catch (err) {
-      setAuthError(err instanceof Error ? err.message : 'خطا در ارتباط با سرور');
-    } finally {
-      setAuthBusy(false);
-    }
-  };
-
-  const handlePasswordUpdate = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setAuthError('');
-    setAuthSuccess('');
-    setAuthBusy(true);
-    try {
-      await cloudSyncService.updatePassword(newPassword);
-      setAuthSuccess('رمز عبور با موفقیت تغییر یافت!');
-      setNewPassword('');
-      onClearPasswordRecovery?.();
-    } catch (err) {
-      setAuthError(err instanceof Error ? err.message : 'خطا در تغییر رمز عبور');
-    } finally {
-      setAuthBusy(false);
-    }
-  };
-
   const handleManualSync = async () => {
     if (!cloudAccount) return;
     setSyncing(true);
-    setAuthError('');
-    setAuthSuccess('');
+    setSyncMessage('');
     try {
       await cloudSyncService.pullAndMerge(cloudAccount.id);
       await cloudSyncService.pushToCloud(cloudAccount.id);
       const updated = await cloudSyncService.getCurrentAccount();
       setCloudAccount(updated);
-      setAuthSuccess('همگام‌سازی کامل شد!');
+      setSyncMessage('همگام‌سازی کامل شد!');
       onCloudSyncComplete?.();
     } catch (err) {
-      setAuthError(err instanceof Error ? err.message : 'خطا در همگام‌سازی');
+      setSyncMessage(err instanceof Error ? err.message : 'خطا در همگام‌سازی');
     } finally {
       setSyncing(false);
     }
@@ -169,8 +102,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   const handleSignOut = async () => {
     await cloudSyncService.signOut();
     setCloudAccount(null);
-    setAuthSuccess('');
-    setAuthError('');
+    setSyncMessage('');
   };
 
   const handleExportData = () => {
@@ -217,255 +149,78 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   };
 
   const goalPercent = Math.min(100, Math.round((user.dailyMinutesSpent / user.dailyGoalMinutes) * 100));
+  const avatarLetter = cloudAccount?.username ? cloudAccount.username[0].toUpperCase() : null;
 
   return (
     <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 flex flex-col gap-6 pb-24">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <h1 className="text-2xl sm:text-3xl font-bold text-app-main">Profile & Settings</h1>
         <p className="text-sm text-app-muted font-persian" dir="rtl">
-          حساب ابری، آمار یادگیری ۴۰۰۰ لغت و تنظیمات ظاهر
+          حساب کاربری، آمار یادگیری ۴۰۰۰ لغت و تنظیمات ظاهر
         </p>
       </div>
 
-      {/* Password Recovery Modal/Card */}
-      {isPasswordRecovery && (
-        <form
-          onSubmit={handlePasswordUpdate}
-          className="p-5 sm:p-6 rounded-2xl bg-app-card border border-[var(--accent)] shadow-sm space-y-4 font-persian"
-          dir="rtl"
-        >
-          <div className="flex items-center gap-2 text-[var(--accent-text)] font-bold">
-            <KeyRound className="w-5 h-5" />
-            <span>تعیین رمز عبور جدید</span>
-          </div>
-          <input
-            type="password"
-            required
-            minLength={6}
-            placeholder="رمز عبور جدید (حداقل ۶ کاراکتر)"
-            value={newPassword}
-            onChange={(e) => setNewPassword(e.target.value)}
-            className="w-full px-4 py-2.5 rounded-xl bg-app-elevated border border-app text-app-main text-sm outline-none focus:border-[var(--accent)]"
-          />
-          {authError && <p className="text-xs text-rose-500">{authError}</p>}
-          {authSuccess && <p className="text-xs text-emerald-500">{authSuccess}</p>}
-          <button
-            type="submit"
-            disabled={authBusy}
-            className="px-5 py-2.5 rounded-xl bg-[var(--accent)] text-white text-sm font-semibold cursor-pointer hover:opacity-90 disabled:opacity-50"
-          >
-            {authBusy ? 'در حال ثبت...' : 'ذخیره رمز جدید'}
-          </button>
-        </form>
-      )}
-
-      {/* Cloud Account & Sync Card */}
-      <div className="p-5 sm:p-6 rounded-2xl bg-app-card border border-app shadow-sm">
-        {authLoading ? (
-          <div className="text-sm text-app-muted font-persian text-center py-4" dir="rtl">
-            در حال بررسی حساب کاربری...
-          </div>
-        ) : cloudAccount ? (
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-[var(--accent-soft)] text-[var(--accent-text)] flex items-center justify-center shrink-0">
-                <Cloud className="w-6 h-6" />
-              </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <h2 className="text-base sm:text-lg font-bold text-app-main">@{cloudAccount.username}</h2>
-                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 font-persian">
-                    متصل به ابر
-                  </span>
-                </div>
-                <p className="text-xs text-app-muted font-mono mt-0.5">{cloudAccount.email}</p>
-                {authSuccess && (
-                  <p className="text-xs text-emerald-500 font-persian mt-1" dir="rtl">{authSuccess}</p>
-                )}
-                {authError && (
-                  <p className="text-xs text-rose-500 font-persian mt-1" dir="rtl">{authError}</p>
-                )}
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2.5 font-persian" dir="rtl">
-              <button
-                type="button"
-                onClick={handleManualSync}
-                disabled={syncing}
-                className="px-4 py-2.5 rounded-xl bg-[var(--accent)] hover:opacity-90 text-white text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50"
-              >
-                <RefreshCw className={`w-4 h-4 ${syncing ? 'animate-spin' : ''}`} />
-                <span>{syncing ? 'در حال سینک...' : 'همگام‌سازی الان'}</span>
-              </button>
-              <button
-                type="button"
-                onClick={handleSignOut}
-                className="px-4 py-2.5 rounded-xl bg-app-elevated hover-app-elevated border border-app text-app-muted hover:text-app-main text-xs sm:text-sm font-semibold transition-colors flex items-center gap-1.5 cursor-pointer"
-              >
-                <LogOut className="w-4 h-4" />
-                <span>خروج</span>
-              </button>
-            </div>
-          </div>
-        ) : (
-          <div className="space-y-4 font-persian" dir="rtl">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[var(--accent-soft)] text-[var(--accent-text)] flex items-center justify-center shrink-0">
-                  <Cloud className="w-5 h-5" />
-                </div>
-                <div>
-                  <h2 className="text-base font-bold text-app-main">ورود و همگام‌سازی ابری</h2>
-                  <p className="text-xs text-app-muted">
-                    برای ذخیره پیشرفت روی گوشی و لپ‌تاپ وارد شوید یا حساب بسازید
-                  </p>
-                </div>
-              </div>
-
-              {/* Mode Switcher */}
-              <div className="flex items-center gap-1 p-1 rounded-xl bg-app-elevated self-start sm:self-auto">
-                {([
-                  { id: 'signin', label: 'ورود' },
-                  { id: 'signup', label: 'ثبت‌نام' },
-                  { id: 'forgot', label: 'فراموشی رمز' },
-                ] as const).map((tab) => (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => {
-                      setAuthMode(tab.id);
-                      setAuthError('');
-                      setAuthSuccess('');
-                    }}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                      authMode === tab.id
-                        ? 'bg-app-card text-[var(--accent-text)] shadow-sm'
-                        : 'text-app-muted hover:text-app-main'
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <form onSubmit={handleAuthSubmit} className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              {authMode === 'signin' && (
-                <>
-                  <input
-                    type="text"
-                    required
-                    placeholder="نام کاربری یا ایمیل"
-                    dir="ltr"
-                    value={identifier}
-                    onChange={(e) => setIdentifier(e.target.value)}
-                    className="px-4 py-2.5 rounded-xl bg-app-elevated border border-app text-app-main text-sm outline-none focus:border-[var(--accent)]"
-                  />
-                  <input
-                    type="password"
-                    required
-                    placeholder="رمز عبور"
-                    dir="ltr"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="px-4 py-2.5 rounded-xl bg-app-elevated border border-app text-app-main text-sm outline-none focus:border-[var(--accent)]"
-                  />
-                  <button
-                    type="submit"
-                    disabled={authBusy}
-                    className="py-2.5 px-5 rounded-xl bg-[var(--accent)] hover:opacity-90 text-white text-sm font-semibold transition-all cursor-pointer disabled:opacity-50"
-                  >
-                    {authBusy ? 'در حال ورود...' : 'ورود به حساب'}
-                  </button>
-                </>
-              )}
-
-              {authMode === 'signup' && (
-                <>
-                  <input
-                    type="text"
-                    required
-                    minLength={3}
-                    placeholder="نام کاربری (انگلیسی، مثلاً ali_24)"
-                    dir="ltr"
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
-                    className="px-4 py-2.5 rounded-xl bg-app-elevated border border-app text-app-main text-sm outline-none focus:border-[var(--accent)]"
-                  />
-                  <input
-                    type="email"
-                    required
-                    placeholder="ایمیل پشتیبان (برای فراموشی رمز)"
-                    dir="ltr"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="px-4 py-2.5 rounded-xl bg-app-elevated border border-app text-app-main text-sm outline-none focus:border-[var(--accent)]"
-                  />
-                  <div className="flex gap-2">
-                    <input
-                      type="password"
-                      required
-                      minLength={6}
-                      placeholder="رمز عبور (حداقل ۶ کاراکتر)"
-                      dir="ltr"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      className="flex-1 min-w-0 px-4 py-2.5 rounded-xl bg-app-elevated border border-app text-app-main text-sm outline-none focus:border-[var(--accent)]"
-                    />
-                    <button
-                      type="submit"
-                      disabled={authBusy}
-                      className="px-5 py-2.5 rounded-xl bg-[var(--accent)] hover:opacity-90 text-white text-sm font-semibold transition-all cursor-pointer disabled:opacity-50 shrink-0"
-                    >
-                      {authBusy ? '...' : 'ثبت‌نام'}
-                    </button>
-                  </div>
-                </>
-              )}
-
-              {authMode === 'forgot' && (
-                <>
-                  <input
-                    type="email"
-                    required
-                    placeholder="ایمیل پشتیبان خود را وارد کنید"
-                    dir="ltr"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="sm:col-span-2 px-4 py-2.5 rounded-xl bg-app-elevated border border-app text-app-main text-sm outline-none focus:border-[var(--accent)]"
-                  />
-                  <button
-                    type="submit"
-                    disabled={authBusy}
-                    className="py-2.5 px-5 rounded-xl bg-[var(--accent)] hover:opacity-90 text-white text-sm font-semibold transition-all cursor-pointer disabled:opacity-50"
-                  >
-                    {authBusy ? 'در حال ارسال...' : 'ارسال لینک بازیابی'}
-                  </button>
-                </>
-              )}
-            </form>
-
-            {authError && <p className="text-xs text-rose-500 font-medium">{authError}</p>}
-            {authSuccess && <p className="text-xs text-emerald-500 font-medium">{authSuccess}</p>}
-          </div>
-        )}
-      </div>
-
-      {/* User & Daily Goal */}
+      {/* User Card + Daily Goal */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        <div className="p-5 sm:p-6 rounded-2xl bg-app-card border border-app flex items-center gap-4 shadow-sm">
-          <div className="w-14 h-14 rounded-2xl bg-[var(--accent-soft)] text-[var(--accent-text)] flex items-center justify-center shrink-0">
-            <UserCircle2 className="w-8 h-8" />
+        <div className="p-5 sm:p-6 rounded-2xl bg-app-card border border-app flex items-center justify-between gap-4 shadow-sm">
+          <div className="flex items-center gap-4">
+            {avatarLetter ? (
+              <div className="w-14 h-14 rounded-full bg-[var(--accent)] text-white font-mono text-2xl font-bold flex items-center justify-center shrink-0 shadow-sm">
+                {avatarLetter}
+              </div>
+            ) : (
+              <div className="w-14 h-14 rounded-full bg-[var(--accent-soft)] text-[var(--accent-text)] flex items-center justify-center shrink-0">
+                <UserCircle2 className="w-8 h-8" />
+              </div>
+            )}
+            <div>
+              <h2 className="text-lg font-bold text-app-main">
+                {cloudAccount ? `@${cloudAccount.username}` : user.name}
+              </h2>
+              <p className="text-xs text-app-muted mt-0.5">
+                {cloudAccount ? cloudAccount.email : 'حالت مهمان (ذخیره محلی)'}
+              </p>
+              {syncMessage && (
+                <p className="text-xs text-emerald-500 font-persian mt-1" dir="rtl">
+                  {syncMessage}
+                </p>
+              )}
+            </div>
           </div>
-          <div>
-            <h2 className="text-lg font-bold text-app-main">
-              {cloudAccount ? `@${cloudAccount.username}` : user.name}
-            </h2>
-            <p className="text-xs text-app-muted font-persian mt-0.5" dir="rtl">
-              مسیر یادگیری ۴۰۰۰ لغت ضروری انگلیسی
-            </p>
-          </div>
+
+          {!authLoading && (
+            cloudAccount ? (
+              <div className="flex items-center gap-2 font-persian shrink-0" dir="rtl">
+                <button
+                  type="button"
+                  onClick={handleManualSync}
+                  disabled={syncing}
+                  className="p-2.5 rounded-xl bg-[var(--accent-soft)] text-[var(--accent-text)] hover:bg-[var(--accent)] hover:text-white transition-all cursor-pointer disabled:opacity-50"
+                  title="همگام‌سازی الان"
+                >
+                  <RefreshCw className={`w-4 h-4 ${syncing ? 'animate-spin' : ''}`} />
+                </button>
+                <button
+                  type="button"
+                  onClick={handleSignOut}
+                  className="p-2.5 rounded-xl bg-app-elevated hover-app-elevated border border-app text-app-muted hover:text-rose-500 transition-colors cursor-pointer"
+                  title="خروج از حساب"
+                >
+                  <LogOut className="w-4 h-4" />
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={onOpenAuthModal}
+                className="px-4 py-2.5 rounded-xl bg-[var(--accent)] hover:opacity-90 text-white text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 cursor-pointer shrink-0 font-persian"
+                dir="rtl"
+              >
+                <LogIn className="w-4 h-4" />
+                <span>ورود / ثبت‌نام</span>
+              </button>
+            )
+          )}
         </div>
 
         <div className="p-5 sm:p-6 rounded-2xl bg-app-card border border-app flex flex-col gap-3 justify-center shadow-sm">
@@ -526,7 +281,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
 
         <div className="p-4 sm:p-5 rounded-2xl bg-app-card border border-app shadow-sm">
           <div className="flex items-center gap-1.5 text-app-muted text-xs mb-2">
-            <Clock className="w-4 h-4 text-amber-500" />
+            <Cloud className="w-4 h-4 text-amber-500" />
             <span>Due Now</span>
           </div>
           <div className="text-2xl sm:text-3xl font-bold text-amber-500 font-mono">
@@ -537,7 +292,6 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
 
       {/* Theme & Backup */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch">
-        {/* 4 Themes (2 Dark + 2 Light) */}
         <div className="p-5 sm:p-6 rounded-2xl bg-app-card border border-app shadow-sm flex flex-col justify-between gap-4">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-base sm:text-lg font-bold text-app-main">App Theme</h2>
@@ -579,7 +333,6 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           </div>
         </div>
 
-        {/* Backup & Restore */}
         <div className="p-5 sm:p-6 rounded-2xl bg-app-card border border-app shadow-sm flex flex-col justify-between gap-4">
           <div className="space-y-1.5">
             <div className="flex items-center justify-between gap-2">

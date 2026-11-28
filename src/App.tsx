@@ -7,6 +7,7 @@ import { BottomNav } from './components/common/BottomNav';
 import { VocabDashboard } from './components/practice/VocabDashboard';
 import { VocabularyPlayer } from './components/practice/VocabularyPlayer';
 import { ProfileScreen } from './components/profile/ProfileScreen';
+import { AuthModal } from './components/auth/AuthModal';
 import {
   book1Vocab,
   book2Vocab,
@@ -34,6 +35,8 @@ export default function App() {
   const [isReviewMode, setIsReviewMode] = useState(false);
   const [syncVersion, setSyncVersion] = useState(0);
   const [isPasswordRecovery, setIsPasswordRecovery] = useState(false);
+  const [showAuthModal, setShowAuthModal] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
 
   useEffect(() => {
     const theme = user.settings.appTheme || 'light-warm';
@@ -44,12 +47,18 @@ export default function App() {
     let mounted = true;
 
     supabase.auth.getSession().then(async ({ data }) => {
-      if (data.session?.user && mounted) {
+      if (!mounted) return;
+      if (data.session?.user) {
+        setIsLoggedIn(true);
+        setShowAuthModal(false);
         await cloudSyncService.pullAndMerge(data.session.user.id);
         if (mounted) {
           setUser(storageService.getUser());
           setSyncVersion((v) => v + 1);
         }
+      } else {
+        setIsLoggedIn(false);
+        setShowAuthModal(true);
       }
     });
 
@@ -57,13 +66,17 @@ export default function App() {
       if (!mounted) return;
       if (event === 'PASSWORD_RECOVERY') {
         setIsPasswordRecovery(true);
-        setCurrentTab('profile');
+        setShowAuthModal(true);
       } else if (event === 'SIGNED_IN' && session?.user) {
+        setIsLoggedIn(true);
+        setShowAuthModal(false);
         await cloudSyncService.pullAndMerge(session.user.id);
         if (mounted) {
           setUser(storageService.getUser());
           setSyncVersion((v) => v + 1);
         }
+      } else if (event === 'SIGNED_OUT') {
+        setIsLoggedIn(false);
       }
     });
 
@@ -92,11 +105,29 @@ export default function App() {
     setIsReviewMode(true);
   };
 
+  const avatarLetter =
+    isLoggedIn && user.name && user.name !== 'Learner'
+      ? user.name.trim()[0].toUpperCase()
+      : null;
+
   return (
     <div
       data-theme={user.settings.appTheme || 'light-warm'}
       className="min-h-[100dvh] transition-colors duration-250 bg-app-bg text-app-main"
     >
+      <AuthModal
+        isOpen={showAuthModal}
+        isPasswordRecovery={isPasswordRecovery}
+        onSuccess={() => {
+          setShowAuthModal(false);
+          setIsLoggedIn(true);
+          setUser(storageService.getUser());
+          setSyncVersion((v) => v + 1);
+        }}
+        onContinueAsGuest={() => setShowAuthModal(false)}
+        onClearRecovery={() => setIsPasswordRecovery(false)}
+      />
+
       <div className="flex flex-col min-h-[100dvh] w-full bg-app-bg relative overflow-hidden font-sans selection:bg-cyan-500/30">
         <div className="flex-1 flex flex-col relative z-10 overflow-y-auto overflow-x-hidden scroll-smooth">
           <main className="flex-1 pb-24">
@@ -126,8 +157,7 @@ export default function App() {
                 progress={progress}
                 onUpdateUser={handleUpdateUser}
                 onOpenPlacementTest={() => {}}
-                isPasswordRecovery={isPasswordRecovery}
-                onClearPasswordRecovery={() => setIsPasswordRecovery(false)}
+                onOpenAuthModal={() => setShowAuthModal(true)}
                 onCloudSyncComplete={() => {
                   setUser(storageService.getUser());
                   setSyncVersion((v) => v + 1);
@@ -138,6 +168,7 @@ export default function App() {
 
           <BottomNav
             currentTab={currentTab === 'review' ? 'practice' : currentTab}
+            avatarLetter={avatarLetter}
             onSelectTab={(tab) => {
               setCurrentTab(tab);
               setActiveWords(null);
