@@ -177,7 +177,7 @@ export const TypingEngine: React.FC<TypingEngineProps> = ({
         disabled={isFinished}
       />
 
-      <div className="w-full max-w-3xl flex flex-wrap items-center justify-between gap-x-3 gap-y-2 text-[11px] sm:text-xs text-app-muted mb-5 px-3 py-2 rounded-xl bg-app-elevated border border-app">
+      <div className="w-full max-w-3xl flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-[11px] sm:text-xs text-app-muted mb-2.5 px-3 py-1.5 rounded-xl bg-app-elevated border border-app">
         <div className="flex items-center gap-3 whitespace-nowrap">
           <div className="flex items-center gap-1">
             <Target className="w-3.5 h-3.5 text-purple-500 shrink-0" />
@@ -217,14 +217,14 @@ export const TypingEngine: React.FC<TypingEngineProps> = ({
         </div>
       </div>
 
-      <div className="w-full max-w-3xl h-1 bg-zinc-800 rounded-full mb-8 overflow-hidden">
+      <div className="w-full max-w-3xl h-1 bg-zinc-800 rounded-full mb-3 overflow-hidden">
         <div 
           className="h-full bg-gradient-to-r from-purple-500 to-indigo-400 transition-all duration-150 rounded-full"
           style={{ width: `${progressPercent}%` }}
         />
       </div>
 
-      <div className="w-full max-w-3xl min-h-[140px] p-6 sm:p-8 bg-app-card border border-white/10 rounded-2xl flex flex-wrap items-center content-center shadow-lg relative cursor-text text-xl sm:text-2xl font-mono leading-relaxed tracking-wide mb-8">
+      <div className="w-full max-w-3xl min-h-[68px] px-5 py-3.5 bg-app-card border border-white/10 rounded-2xl flex flex-wrap items-center content-center shadow-sm relative cursor-text text-xl sm:text-2xl font-mono leading-relaxed tracking-wide mb-3">
         {targetText.split('').map((char, index) => {
           const isTyped = index < userInput.length;
           const typedChar = isTyped ? userInput[index] : null;
@@ -264,7 +264,7 @@ export const TypingEngine: React.FC<TypingEngineProps> = ({
         </div>
       )}
 
-      <p className="text-xs text-app-muted mt-4 flex items-center gap-1.5 font-persian" dir="rtl">
+      <p className="text-xs text-app-muted mt-2 flex items-center gap-1.5 font-persian" dir="rtl">
         {isFinished ? (
           <span className="text-emerald-500 flex items-center gap-1.5 font-semibold">
             <CheckCircle2 className="w-4 h-4" /> کلمه با موفقیت تایپ شد
