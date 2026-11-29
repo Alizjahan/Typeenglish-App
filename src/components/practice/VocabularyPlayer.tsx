@@ -15,7 +15,7 @@ interface Props {
   onChangeTtsRate?: (rate: number) => void;
 }
 
-const SPEED_OPTIONS = [0.7, 0.85, 1.0, 1.15, 1.25];
+const SPEED_OPTIONS = [0.75, 1, 1.25];
 
 type Step = 'typing' | 'reveal' | 'rating';
 
@@ -65,7 +65,7 @@ export const VocabularyPlayer: React.FC<Props> = ({
   words,
   onBack,
   isReviewMode = false,
-  ttsRate = 0.85,
+  ttsRate = 1,
   onChangeTtsRate,
 }) => {
   const [sessionWords, setSessionWords] = useState<EEWWord[]>(words);

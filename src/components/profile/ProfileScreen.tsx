@@ -32,9 +32,9 @@ interface ProfileScreenProps {
 }
 
 const THEMES = [
-  { id: 'dark-midnight', label: 'Dark Midnight', bg: '#090b10', accent: '#06b6d4' },
-  { id: 'dark-slate', label: 'Dark Slate', bg: '#0f172a', accent: '#6366f1' },
-  { id: 'light-clean', label: 'Light Clean', bg: '#f3f6fa', accent: '#0284c7' },
+  { id: 'dark-midnight', label: 'Dark Nord', bg: '#131720', accent: '#0ea5e9' },
+  { id: 'dark-slate', label: 'Dark Mocha', bg: '#181825', accent: '#8b5cf6' },
+  { id: 'light-clean', label: 'Light Sage', bg: '#edf2ef', accent: '#059669' },
   { id: 'light-warm', label: 'Light Warm', bg: '#f4efe6', accent: '#0d9488' },
 ] as const;
 
@@ -306,8 +306,8 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           <div className="flex items-center justify-between pt-2 border-t border-app">
             <span className="text-xs text-app-muted font-persian">سرعت پخش صوت</span>
             <div className="flex items-center gap-1">
-              {[0.7, 0.85, 1.0, 1.15, 1.25].map((rate) => {
-                const active = (user.settings.ttsRate ?? 0.85) === rate;
+              {[0.75, 1, 1.25].map((rate) => {
+                const active = (user.settings.ttsRate ?? 1) === rate;
                 return (
                   <button
                     key={rate}

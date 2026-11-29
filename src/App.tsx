@@ -45,7 +45,7 @@ export default function App() {
   }, [user.settings.appTheme]);
 
   useEffect(() => {
-    VocabularyMediaService.setRate(user.settings.ttsRate ?? 0.85);
+    VocabularyMediaService.setRate(user.settings.ttsRate ?? 1);
   }, [user.settings.ttsRate]);
 
   useEffect(() => {
@@ -164,7 +164,7 @@ export default function App() {
                 <VocabularyPlayer
                   words={activeWords}
                   isReviewMode={isReviewMode}
-                  ttsRate={user.settings.ttsRate ?? 0.85}
+                  ttsRate={user.settings.ttsRate ?? 1}
                   onChangeTtsRate={(rate) =>
                     handleUpdateUser({ settings: { ...user.settings, ttsRate: rate } })
                   }

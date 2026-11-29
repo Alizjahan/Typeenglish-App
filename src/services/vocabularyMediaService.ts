@@ -3,7 +3,7 @@ export class VocabularyMediaService {
   private static audioEnabled: boolean = false;
   private static preloadedUrls: Set<string> = new Set();
   private static audioBlobCache: Map<string, string> = new Map();
-  private static customRate: number = 0.85;
+  private static customRate: number = 1;
 
   static setRate(rate: number) {
     if (Number.isFinite(rate) && rate >= 0.5 && rate <= 1.5) {

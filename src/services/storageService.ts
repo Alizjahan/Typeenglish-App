@@ -28,7 +28,7 @@ const defaultUser: User = {
   placementTaken: false,
   settings: {
     soundEnabled: true,
-    ttsRate: 0.85,
+    ttsRate: 1,
     showPersianDefault: true,
     persianAlwaysAvailable: true,
     typingSound: true,

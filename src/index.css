@@ -34,62 +34,62 @@
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
-/* Dark 1: Midnight */
+/* Dark 1: Nord (Arctic Polar Night + Frost Sky) */
 :root,
 [data-theme="dark-midnight"],
 [data-theme="default"] {
   color-scheme: dark;
-  --bg-main: #090b10;
-  --bg-card: #121622;
-  --bg-elevated: #1b2133;
-  --bg-elevated-hover: #242c44;
-  --text-main: #f8fafc;
-  --text-muted: #94a3b8;
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --accent: #06b6d4;
-  --accent-soft: rgba(6, 182, 212, 0.14);
-  --accent-text: #22d3ee;
+  --bg-main: #131720;
+  --bg-card: #1b212e;
+  --bg-elevated: #242c3d;
+  --bg-elevated-hover: #2e384d;
+  --text-main: #eceff4;
+  --text-muted: #9aa7bd;
+  --border-subtle: rgba(236, 239, 244, 0.09);
+  --accent: #0ea5e9;
+  --accent-soft: rgba(56, 189, 248, 0.14);
+  --accent-text: #38bdf8;
 }
 
-/* Dark 2: Slate */
+/* Dark 2: Catppuccin Mocha (Warm Espresso + Soft Lavender) */
 [data-theme="dark-slate"] {
   color-scheme: dark;
-  --bg-main: #0f172a;
-  --bg-card: #1e293b;
-  --bg-elevated: #293548;
-  --bg-elevated-hover: #334155;
-  --text-main: #f1f5f9;
-  --text-muted: #94a3b8;
-  --border-subtle: rgba(255, 255, 255, 0.1);
-  --accent: #6366f1;
-  --accent-soft: rgba(99, 102, 241, 0.16);
-  --accent-text: #818cf8;
+  --bg-main: #181825;
+  --bg-card: #1e1e2e;
+  --bg-elevated: #2a2b3d;
+  --bg-elevated-hover: #35374d;
+  --text-main: #cdd6f4;
+  --text-muted: #a6adc8;
+  --border-subtle: rgba(205, 214, 244, 0.1);
+  --accent: #8b5cf6;
+  --accent-soft: rgba(167, 139, 250, 0.16);
+  --accent-text: #c4b5fd;
 }
 
-/* Light 1: Clean White */
+/* Light 1: Soft Sage (Airy Minimalist Sage + Emerald) */
 [data-theme="light-clean"],
 [data-theme="light"] {
   color-scheme: light;
-  --bg-main: #f3f6fa;
+  --bg-main: #edf2ef;
   --bg-card: #ffffff;
-  --bg-elevated: #edf2f7;
-  --bg-elevated-hover: #e2e8f0;
-  --text-main: #0f172a;
-  --text-muted: #475569;
-  --border-subtle: #e2e8f0;
-  --accent: #0284c7;
-  --accent-soft: rgba(2, 132, 199, 0.1);
-  --accent-text: #0369a1;
+  --bg-elevated: #e2ebe5;
+  --bg-elevated-hover: #d5e2da;
+  --text-main: #132019;
+  --text-muted: #4b6356;
+  --border-subtle: #d5e0da;
+  --accent: #059669;
+  --accent-soft: rgba(5, 150, 105, 0.11);
+  --accent-text: #047857;
 
-  --color-white: #0f172a;
-  --color-zinc-100: #1e293b;
-  --color-zinc-200: #334155;
-  --color-zinc-300: #475569;
-  --color-zinc-400: #64748b;
-  --color-zinc-500: #64748b;
-  --color-zinc-700: #cbd5e1;
-  --color-zinc-800: #e2e8f0;
-  --color-zinc-900: #f1f5f9;
+  --color-white: #132019;
+  --color-zinc-100: #1e2923;
+  --color-zinc-200: #334139;
+  --color-zinc-300: #4b6356;
+  --color-zinc-400: #5f786a;
+  --color-zinc-500: #5f786a;
+  --color-zinc-700: #cbd5cf;
+  --color-zinc-800: #e2ebe5;
+  --color-zinc-900: #edf2ef;
 }
 
 /* Light 2: Warm Paper */
