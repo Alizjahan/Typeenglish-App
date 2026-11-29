@@ -176,7 +176,7 @@ export const VocabularyPlayer: React.FC<Props> = ({ words, onBack, isReviewMode 
   }
 
   return (
-    <div className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-8 flex flex-col gap-5">
+    <div className="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-3 sm:py-5 flex flex-col gap-3">
       {/* Top Navigation Bar */}
       <div className="flex items-center justify-between gap-3">
         <button
@@ -189,6 +189,20 @@ export const VocabularyPlayer: React.FC<Props> = ({ words, onBack, isReviewMode 
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>{isReviewMode ? 'Dashboard' : 'Books'}</span>
         </button>
+
+        <div className="flex items-center gap-2">
+          <div className="hidden sm:flex items-center gap-2 w-32">
+            <div className="flex-1 h-1.5 bg-app-elevated rounded-full overflow-hidden">
+              <div
+                className="h-full bg-[var(--accent)] rounded-full transition-all duration-300"
+                style={{ width: `${((currentIndex + 1) / sessionWords.length) * 100}%` }}
+              />
+            </div>
+          </div>
+          <span className="text-xs font-mono font-semibold text-app-muted">
+            {currentIndex + 1} / {sessionWords.length}
+          </span>
+        </div>
 
         <div className="flex items-center gap-1.5 font-persian" dir="rtl">
           <button
@@ -222,24 +236,11 @@ export const VocabularyPlayer: React.FC<Props> = ({ words, onBack, isReviewMode 
         </div>
       </div>
 
-      {/* Progress Bar */}
-      <div className="flex items-center gap-3">
-        <div className="flex-1 h-2 bg-app-elevated rounded-full overflow-hidden">
-          <div
-            className="h-full bg-[var(--accent)] rounded-full transition-all duration-300"
-            style={{ width: `${((currentIndex + 1) / sessionWords.length) * 100}%` }}
-          />
-        </div>
-        <span className="text-xs font-mono font-semibold text-app-muted shrink-0">
-          {currentIndex + 1} / {sessionWords.length}
-        </span>
-      </div>
-
       {/* Main Word Card */}
-      <div className="flex flex-col md:flex-row gap-5">
+      <div className="flex flex-col md:flex-row gap-4 items-start">
         {/* Image Section */}
-        <div className="w-full md:w-1/3">
-          <div className="aspect-square max-w-[260px] md:max-w-none mx-auto bg-app-card rounded-2xl border border-app overflow-hidden flex items-center justify-center relative shadow-sm">
+        <div className="w-full md:w-1/4 shrink-0">
+          <div className="aspect-square max-h-[150px] sm:max-h-[200px] md:max-h-none mx-auto bg-app-card rounded-2xl border border-app overflow-hidden flex items-center justify-center relative shadow-sm">
             {word.image && !imageError ? (
               <img
                 key={word.image}
@@ -258,61 +259,93 @@ export const VocabularyPlayer: React.FC<Props> = ({ words, onBack, isReviewMode 
         </div>
 
         {/* Content Section */}
-        <div className="w-full md:w-2/3">
-          <div className="bg-app-card rounded-2xl border border-app p-5 sm:p-6 shadow-sm h-full flex flex-col gap-5">
-            {/* Word + IPA + Audio */}
-            <div className="flex justify-between items-start gap-4">
-              <div>
-                <h2 className="text-3xl sm:text-4xl font-bold text-app-main tracking-tight">
+        <div className="w-full md:w-3/4">
+          <div className="bg-app-card rounded-2xl border border-app p-4 sm:p-5 shadow-sm flex flex-col gap-3">
+            {/* Word + IPA + Revealed Headword Meaning + Audio */}
+            <div className="flex justify-between items-center gap-3">
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <h2 className="text-2xl sm:text-3xl font-bold text-app-main tracking-tight">
                   {word.word}
                 </h2>
-                <p className="text-[var(--accent-text)] font-mono text-base sm:text-lg mt-1">
+                <span className="text-[var(--accent-text)] font-mono text-sm sm:text-base">
                   /{word.ipa}/
-                </p>
+                </span>
+                {step === 'rating' && (
+                  <span
+                    className="px-3 py-0.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent-text)] font-bold text-base sm:text-lg font-persian"
+                    dir="rtl"
+                  >
+                    {WORD_TRANSLATIONS_FA[word.word] ?? word.word}
+                  </span>
+                )}
               </div>
               <button
                 onClick={() => {
                   VocabularyMediaService.unlockAudio();
                   VocabularyMediaService.playWord(word.audio, word.word);
                 }}
-                className="p-3 rounded-xl bg-[var(--accent-soft)] text-[var(--accent-text)] hover:bg-[var(--accent)] hover:text-white transition-all cursor-pointer shrink-0 active:scale-95"
+                className="p-2.5 rounded-xl bg-[var(--accent-soft)] text-[var(--accent-text)] hover:bg-[var(--accent)] hover:text-white transition-all cursor-pointer shrink-0 active:scale-95"
                 title="Play Pronunciation"
               >
-                <Volume2 className="w-5 h-5 sm:w-6 sm:h-6" />
+                <Volume2 className="w-5 h-5" />
               </button>
             </div>
 
-            {/* Definitions & Hint */}
-            <div className="space-y-2.5">
-              {word.hint && (
-                <div className="rounded-xl bg-amber-500/8 border border-amber-500/20 px-4 py-2.5 flex gap-2.5 items-start">
-                  <Lightbulb className="w-4 h-4 text-amber-500 mt-0.5 shrink-0" />
+            {/* Definitions & Hint (with inline Persian when revealed) */}
+            <div className="space-y-2">
+              {word.hint && step === 'typing' && (
+                <div className="rounded-xl bg-amber-500/8 border border-amber-500/20 px-3.5 py-2 flex gap-2 items-start">
+                  <Lightbulb className="w-3.5 h-3.5 text-amber-500 mt-0.5 shrink-0" />
                   <p
-                    className="text-app-main text-xs sm:text-sm leading-relaxed"
+                    className="text-app-main text-xs sm:text-sm leading-snug"
                     dangerouslySetInnerHTML={{ __html: word.hint }}
                   />
                 </div>
               )}
 
-              <div className="rounded-xl bg-app-elevated/70 border border-app px-4 py-3 space-y-1.5">
-                <span className="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-indigo-500/15 text-indigo-500">
-                  Definition
-                </span>
+              <div className="rounded-xl bg-app-elevated/70 border border-app px-3.5 py-2.5 space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-indigo-500/15 text-indigo-500">
+                    Definition
+                  </span>
+                  {step === 'rating' && (
+                    <span className="text-[11px] font-semibold text-indigo-500 font-persian">توضیح</span>
+                  )}
+                </div>
                 <p
-                  className="text-app-main text-sm sm:text-base leading-relaxed"
+                  className="text-app-main text-xs sm:text-sm leading-relaxed"
                   dangerouslySetInnerHTML={{ __html: word.definitionEn }}
                 />
+                {step === 'rating' && (
+                  <p
+                    className="text-xs sm:text-sm font-semibold text-app-main leading-relaxed text-right font-persian pt-1.5 border-t border-app"
+                    dir="rtl"
+                    dangerouslySetInnerHTML={{ __html: word.meaningFa }}
+                  />
+                )}
               </div>
 
-              <div className="rounded-xl bg-[var(--accent-soft)] border border-[var(--accent)]/20 px-4 py-3 flex justify-between items-start gap-3">
-                <div className="space-y-1.5">
-                  <span className="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-[var(--accent)]/15 text-[var(--accent-text)]">
-                    Example
-                  </span>
+              <div className="rounded-xl bg-[var(--accent-soft)] border border-[var(--accent)]/20 px-3.5 py-2.5 flex justify-between items-start gap-3">
+                <div className="space-y-1.5 flex-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-[var(--accent)]/15 text-[var(--accent-text)]">
+                      Example
+                    </span>
+                    {step === 'rating' && (
+                      <span className="text-[11px] font-semibold text-[var(--accent-text)] font-persian">مثال</span>
+                    )}
+                  </div>
                   <p
-                    className="text-app-main text-sm sm:text-base italic leading-relaxed"
+                    className="text-app-main text-xs sm:text-sm italic leading-relaxed"
                     dangerouslySetInnerHTML={{ __html: word.exampleEn }}
                   />
+                  {step === 'rating' && (
+                    <p
+                      className="text-xs sm:text-sm font-semibold text-app-main leading-relaxed text-right font-persian pt-1.5 border-t border-[var(--accent)]/15"
+                      dir="rtl"
+                      dangerouslySetInnerHTML={{ __html: word.exampleFa }}
+                    />
+                  )}
                 </div>
                 <button
                   onClick={() => {
@@ -327,126 +360,69 @@ export const VocabularyPlayer: React.FC<Props> = ({ words, onBack, isReviewMode 
               </div>
             </div>
 
-            {/* Untouched Typing Engine + Bottom Keyboard */}
-            <div className="mt-auto pt-2">
-              <TypingEngine
-                key={`${word.id}-${currentIndex}`}
-                targetText={word.word}
-                onComplete={handleTypingComplete}
-              />
-            </div>
+            {/* Step-based Action Area (Zero Scrolling!) */}
+            {step === 'typing' && (
+              <div className="pt-1">
+                <TypingEngine
+                  key={`${word.id}-${currentIndex}`}
+                  targetText={word.word}
+                  onComplete={handleTypingComplete}
+                />
+              </div>
+            )}
+
+            {step === 'reveal' && (
+              <div className="w-full flex flex-col items-center gap-2.5 py-3">
+                <p className="text-xs sm:text-sm text-app-muted font-persian" dir="rtl">
+                  معنی کلمه رو یادت میاد؟ (کلید Enter)
+                </p>
+                <button
+                  onClick={() => {
+                    setSelectedRatingIdx(0);
+                    setStep('rating');
+                  }}
+                  className="w-full max-w-sm py-3 px-6 rounded-full bg-[var(--accent)] hover:opacity-90 active:scale-[0.98] text-white font-semibold text-sm sm:text-base transition-all shadow-sm font-persian cursor-pointer"
+                  dir="rtl"
+                >
+                  نمایش معنی و ثبت در لایتنر
+                </button>
+              </div>
+            )}
+
+            {step === 'rating' && (
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 font-persian" dir="rtl">
+                {RATING_OPTIONS.map((opt, idx) => {
+                  const isSelected = selectedRatingIdx === idx;
+                  return (
+                    <button
+                      key={opt.rating}
+                      type="button"
+                      onClick={() => handleRate(opt.rating)}
+                      onMouseEnter={() => setSelectedRatingIdx(idx)}
+                      className={`py-2.5 px-2.5 rounded-2xl bg-app-elevated/60 border text-app-main transition-all cursor-pointer active:scale-[0.98] flex flex-col items-center gap-0.5 ${
+                        opt.hoverClass
+                      } ${
+                        isSelected
+                          ? 'border-[var(--accent)] ring-2 ring-[var(--accent)]/35'
+                          : 'border-app'
+                      }`}
+                    >
+                      <div className="flex items-center gap-1.5">
+                        <span
+                          className={`w-5 h-5 rounded-full ${opt.dotClass} text-white font-mono text-[11px] font-bold flex items-center justify-center shrink-0`}
+                        >
+                          {opt.keyNum}
+                        </span>
+                        <span className="font-semibold text-xs sm:text-sm">{opt.label}</span>
+                      </div>
+                      <span className="text-[10px] text-app-muted">{opt.interval}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
         </div>
-      </div>
-
-      {/* Reveal & Leitner Rating Section */}
-      <div className="w-full flex flex-col items-center">
-        {step === 'reveal' && (
-          <div className="w-full max-w-sm flex flex-col items-center gap-2.5 py-2">
-            <p className="text-xs text-app-muted font-persian" dir="rtl">
-              معنی کلمه رو یادت میاد؟
-            </p>
-            <button
-              onClick={() => setStep('rating')}
-              className="w-full py-3 px-6 rounded-full bg-[var(--accent)] hover:opacity-90 active:scale-[0.98] text-white font-semibold text-sm sm:text-base transition-all shadow-sm font-persian cursor-pointer"
-              dir="rtl"
-            >
-              نمایش معنی و ثبت در لایتنر
-            </button>
-          </div>
-        )}
-
-        {step === 'rating' && (
-          <div className="w-full space-y-4">
-            {/* Headword Meaning */}
-            <div
-              className="w-full bg-app-card border border-app rounded-2xl px-5 py-4 text-right font-persian shadow-sm flex items-center justify-between gap-4"
-              dir="rtl"
-            >
-              <span className="text-xs font-bold text-app-muted shrink-0">ترجمه کلمه</span>
-              <h3 className="text-xl sm:text-2xl font-bold text-app-main">
-                {WORD_TRANSLATIONS_FA[word.word] ?? word.word}
-              </h3>
-            </div>
-
-            {/* Paired Definition & Example Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {/* Definition Pair */}
-              <div className="bg-app-card border border-app rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col gap-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-indigo-500/15 text-indigo-500">
-                    Definition
-                  </span>
-                  <span className="text-xs font-semibold text-indigo-500 font-persian">توضیح</span>
-                </div>
-                <p
-                  className="text-sm text-app-muted leading-relaxed"
-                  dir="ltr"
-                  dangerouslySetInnerHTML={{ __html: word.definitionEn }}
-                />
-                <div className="w-full h-px bg-app-elevated" />
-                <p
-                  className="text-sm sm:text-base font-medium text-app-main leading-relaxed text-right font-persian"
-                  dir="rtl"
-                  dangerouslySetInnerHTML={{ __html: word.meaningFa }}
-                />
-              </div>
-
-              {/* Example Pair */}
-              <div className="bg-app-card border border-app rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col gap-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-[var(--accent-soft)] text-[var(--accent-text)]">
-                    Example
-                  </span>
-                  <span className="text-xs font-semibold text-[var(--accent-text)] font-persian">مثال</span>
-                </div>
-                <p
-                  className="text-sm italic text-app-muted leading-relaxed"
-                  dir="ltr"
-                  dangerouslySetInnerHTML={{ __html: word.exampleEn }}
-                />
-                <div className="w-full h-px bg-app-elevated" />
-                <p
-                  className="text-sm sm:text-base font-medium text-app-main leading-relaxed text-right font-persian"
-                  dir="rtl"
-                  dangerouslySetInnerHTML={{ __html: word.exampleFa }}
-                />
-              </div>
-            </div>
-
-            {/* 4-Level Leitner Rating Buttons */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 font-persian" dir="rtl">
-              {RATING_OPTIONS.map((opt, idx) => {
-                const isSelected = selectedRatingIdx === idx;
-                return (
-                  <button
-                    key={opt.rating}
-                    type="button"
-                    onClick={() => handleRate(opt.rating)}
-                    onMouseEnter={() => setSelectedRatingIdx(idx)}
-                    className={`relative py-3 px-3 rounded-2xl bg-app-card border text-app-main transition-all cursor-pointer active:scale-[0.98] flex flex-col items-center gap-1 ${
-                      opt.hoverClass
-                    } ${
-                      isSelected
-                        ? 'border-[var(--accent)] ring-2 ring-[var(--accent)]/35'
-                        : 'border-app'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2">
-                      <span
-                        className={`w-5 h-5 rounded-full ${opt.dotClass} text-white font-mono text-[11px] font-bold flex items-center justify-center shrink-0`}
-                      >
-                        {opt.keyNum}
-                      </span>
-                      <span className="font-semibold text-sm">{opt.label}</span>
-                    </div>
-                    <span className="text-[11px] text-app-muted">{opt.interval}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
       </div>
     </div>
   );
