@@ -33,7 +33,7 @@ interface ProfileScreenProps {
 }
 
 const THEMES = [
-  { id: 'dark-midnight', label: 'Dark Obsidian', bg: '#0a0a0c', accent: '#10b981' },
+  { id: 'dark-midnight', label: 'Dark Warm', bg: '#181411', accent: '#0d9488' },
   { id: 'dark-slate', label: 'Dark Mocha', bg: '#13131d', accent: '#8b5cf6' },
   { id: 'light-clean', label: 'Light Sage', bg: '#edf2ef', accent: '#059669' },
   { id: 'light-warm', label: 'Light Warm', bg: '#f4efe6', accent: '#0d9488' },

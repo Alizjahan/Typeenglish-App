@@ -34,27 +34,27 @@
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
-/* Dark 1: Obsidian (Crisp Carbon Black + Emerald) */
+/* Dark 1: Dark Warm (Warm Espresso + Ivory Text + Teal — Dark twin of Light Warm) */
 :root,
 [data-theme="dark-midnight"],
 [data-theme="default"] {
   color-scheme: dark;
-  --bg-main: #0a0a0c;
-  --bg-card: #131317;
-  --bg-elevated: #1c1c22;
-  --bg-elevated-hover: #26262e;
-  --text-main: #fafafa;
-  --text-muted: #a1a1aa;
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --accent: #10b981;
-  --accent-soft: rgba(16, 185, 129, 0.14);
-  --accent-text: #34d399;
-  --stat-1: #34d399;
-  --stat-1-soft: rgba(52, 211, 153, 0.14);
-  --stat-2: #2dd4bf;
-  --stat-2-soft: rgba(45, 212, 191, 0.14);
-  --stat-3: #a3e635;
-  --stat-3-soft: rgba(163, 230, 53, 0.14);
+  --bg-main: #181411;
+  --bg-card: #221d18;
+  --bg-elevated: #2c251f;
+  --bg-elevated-hover: #372f27;
+  --text-main: #f5efe6;
+  --text-muted: #b3a799;
+  --border-subtle: rgba(245, 239, 230, 0.1);
+  --accent: #0d9488;
+  --accent-soft: rgba(20, 184, 166, 0.16);
+  --accent-text: #2dd4bf;
+  --stat-1: #2dd4bf;
+  --stat-1-soft: rgba(45, 212, 191, 0.15);
+  --stat-2: #34d399;
+  --stat-2-soft: rgba(52, 211, 153, 0.15);
+  --stat-3: #22d3ee;
+  --stat-3-soft: rgba(34, 211, 238, 0.14);
 }
 
 /* Dark 2: Dark Mocha (Refined Deep Mocha + Soft Violet) */
