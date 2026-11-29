@@ -193,22 +193,22 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
 
       {/* User Card + Daily Goal */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        <div className="p-5 sm:p-6 rounded-2xl bg-app-card border border-app flex items-center justify-between gap-4 shadow-sm">
-          <div className="flex items-center gap-4">
+        <div className="p-5 sm:p-6 rounded-2xl bg-app-card border border-app flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm overflow-hidden">
+          <div className="flex items-center gap-3.5 min-w-0">
             {avatarLetter ? (
-              <div className="w-14 h-14 rounded-full bg-[var(--accent)] text-white font-mono text-2xl font-bold flex items-center justify-center shrink-0 shadow-sm">
+              <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[var(--accent)] text-white font-mono text-xl sm:text-2xl font-bold flex items-center justify-center shrink-0 shadow-sm">
                 {avatarLetter}
               </div>
             ) : (
-              <div className="w-14 h-14 rounded-full bg-[var(--accent-soft)] text-[var(--accent-text)] flex items-center justify-center shrink-0">
-                <UserCircle2 className="w-8 h-8" />
+              <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[var(--accent-soft)] text-[var(--accent-text)] flex items-center justify-center shrink-0">
+                <UserCircle2 className="w-7 h-7 sm:w-8 sm:h-8" />
               </div>
             )}
-            <div>
-              <h2 className="text-lg font-bold text-app-main font-persian">
+            <div className="min-w-0 flex-1">
+              <h2 className="text-base sm:text-lg font-bold text-app-main font-persian truncate">
                 {cloudAccount ? `@${cloudAccount.username}` : 'کاربر مهمان'}
               </h2>
-              <p className="text-xs text-app-muted mt-0.5">
+              <p className="text-xs text-app-muted mt-0.5 truncate">
                 {cloudAccount ? cloudAccount.email : 'فقط ذخیره محلی در این مرورگر'}
               </p>
               {syncMessage && (
@@ -221,7 +221,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
 
           {!authLoading && (
             cloudAccount ? (
-              <div className="flex items-center gap-2 font-persian shrink-0" dir="rtl">
+              <div className="flex items-center gap-2 font-persian shrink-0 self-end sm:self-auto" dir="rtl">
                 <button
                   type="button"
                   onClick={handleManualSync}

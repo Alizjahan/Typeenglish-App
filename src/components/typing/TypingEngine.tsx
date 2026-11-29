@@ -192,7 +192,7 @@ export const TypingEngine: React.FC<TypingEngineProps> = ({
         </div>
 
         <div className="flex items-center gap-2.5 sm:gap-3 whitespace-nowrap">
-          <label className="flex items-center gap-1.5 cursor-pointer hover:text-app-main transition-colors">
+          <label className="hidden md:flex items-center gap-1.5 cursor-pointer hover:text-app-main transition-colors">
             <input 
               type="checkbox" 
               checked={guideVisible} 
@@ -259,7 +259,9 @@ export const TypingEngine: React.FC<TypingEngineProps> = ({
       </div>
 
       {guideVisible && !isFinished && (
-        <KeyboardGuide activeChar={targetText[userInput.length]} lastPressedKey={lastPressedKey} />
+        <div className="hidden md:block w-full">
+          <KeyboardGuide activeChar={targetText[userInput.length]} lastPressedKey={lastPressedKey} />
+        </div>
       )}
 
       <p className="text-xs text-app-muted mt-4 flex items-center gap-1.5 font-persian" dir="rtl">
