@@ -131,6 +131,7 @@ export default function App() {
   const handleStartReview = (words: EEWWord[]) => {
     setActiveWords(words);
     setIsReviewMode(true);
+    setCurrentTab('practice');
   };
 
   const avatarLetter =
@@ -190,6 +191,7 @@ export default function App() {
                 onUpdateUser={handleUpdateUser}
                 onOpenPlacementTest={() => {}}
                 onOpenAuthModal={() => setShowAuthModal(true)}
+                onStartReview={handleStartReview}
                 onCloudSyncComplete={() => {
                   setUser(storageService.getUser());
                   setSyncVersion((v) => v + 1);

@@ -23,6 +23,8 @@ import {
   ChevronLeft,
 } from 'lucide-react';
 
+import { EEWWord } from '../../data/vocabulary/eew_books';
+
 interface ProfileScreenProps {
   user: User;
   progress: UserProgress;
@@ -30,6 +32,7 @@ interface ProfileScreenProps {
   onOpenPlacementTest: () => void;
   onOpenAuthModal?: () => void;
   onCloudSyncComplete?: () => void;
+  onStartReview?: (reviewWords: EEWWord[]) => void;
 }
 
 const THEMES = [
@@ -44,6 +47,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   onUpdateUser,
   onOpenAuthModal,
   onCloudSyncComplete,
+  onStartReview,
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [importMessage, setImportMessage] = useState<string>('');
@@ -453,7 +457,10 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                 </span>
               </div>
               <div className="flex items-baseline justify-between gap-2">
-                <div className="text-2xl sm:text-3xl font-bold text-app-main font-mono">
+                <div
+                  className="text-2xl sm:text-3xl font-bold font-mono"
+                  style={{ color: stat.colorVar }}
+                >
                   {stat.value}{' '}
                   <span className="text-xs font-normal text-app-muted font-persian">
                     {stat.suffix}
@@ -560,6 +567,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         isOpen={wordListMode !== null}
         mode={wordListMode ?? 'studied'}
         onClose={() => setWordListMode(null)}
+        onStartReview={onStartReview}
       />
     </div>
   );

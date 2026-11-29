@@ -53,8 +53,8 @@
   --stat-1-soft: rgba(45, 212, 191, 0.15);
   --stat-2: #34d399;
   --stat-2-soft: rgba(52, 211, 153, 0.15);
-  --stat-3: #22d3ee;
-  --stat-3-soft: rgba(34, 211, 238, 0.14);
+  --stat-3: #fbbf24;
+  --stat-3-soft: rgba(251, 191, 36, 0.15);
 }
 
 /* Dark 2: Dark Mocha (Refined Deep Mocha + Soft Violet) */
@@ -72,10 +72,10 @@
   --accent-text: #a78bfa;
   --stat-1: #a78bfa;
   --stat-1-soft: rgba(167, 139, 250, 0.16);
-  --stat-2: #818cf8;
-  --stat-2-soft: rgba(129, 140, 248, 0.16);
-  --stat-3: #e879f9;
-  --stat-3-soft: rgba(232, 121, 249, 0.14);
+  --stat-2: #38bdf8;
+  --stat-2-soft: rgba(56, 189, 248, 0.15);
+  --stat-3: #f472b6;
+  --stat-3-soft: rgba(244, 114, 182, 0.15);
 }
 
 /* Light 1: Soft Sage (Airy Minimalist Sage + Emerald) */
@@ -92,12 +92,12 @@
   --accent: #059669;
   --accent-soft: rgba(5, 150, 105, 0.11);
   --accent-text: #047857;
-  --stat-1: #059669;
-  --stat-1-soft: rgba(5, 150, 105, 0.12);
-  --stat-2: #0d9488;
-  --stat-2-soft: rgba(13, 148, 136, 0.12);
-  --stat-3: #65a30d;
-  --stat-3-soft: rgba(101, 163, 13, 0.12);
+  --stat-1: #0d9488;
+  --stat-1-soft: rgba(13, 148, 136, 0.12);
+  --stat-2: #059669;
+  --stat-2-soft: rgba(5, 150, 105, 0.12);
+  --stat-3: #d97706;
+  --stat-3-soft: rgba(217, 119, 6, 0.12);
 
   --color-white: #132019;
   --color-zinc-100: #1e2923;
@@ -125,10 +125,10 @@
   --accent-text: #0f766e;
   --stat-1: #0d9488;
   --stat-1-soft: rgba(13, 148, 136, 0.12);
-  --stat-2: #059669;
-  --stat-2-soft: rgba(5, 150, 105, 0.12);
-  --stat-3: #0891b2;
-  --stat-3-soft: rgba(8, 145, 178, 0.12);
+  --stat-2: #16a34a;
+  --stat-2-soft: rgba(22, 163, 74, 0.12);
+  --stat-3: #d97706;
+  --stat-3-soft: rgba(217, 119, 6, 0.12);
 
   --color-white: #1c1917;
   --color-zinc-100: #292524;

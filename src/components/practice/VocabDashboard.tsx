@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { BookOpen, CalendarCheck, Play, Sparkles } from 'lucide-react';
-import { StudiedWordsModal } from '../common/StudiedWordsModal';
+import { BookOpen, CalendarCheck, Play, Sparkles, Target } from 'lucide-react';
+import { StudiedWordsModal, WordListMode } from '../common/StudiedWordsModal';
 import {
   book1Vocab,
   book2Vocab,
@@ -27,7 +27,7 @@ const books = [
 ];
 
 export const VocabDashboard: React.FC<Props> = ({ onSelectBook, onStartReview }) => {
-  const [showStudiedModal, setShowStudiedModal] = useState(false);
+  const [wordListMode, setWordListMode] = useState<WordListMode | null>(null);
   const allProgress = vocabProgressService.getAllProgress();
   const now = Date.now();
 
@@ -71,18 +71,28 @@ export const VocabDashboard: React.FC<Props> = ({ onSelectBook, onStartReview })
         <div className="flex items-center gap-3 self-start sm:self-auto">
           <button
             type="button"
-            onClick={() => setShowStudiedModal(true)}
+            onClick={() => setWordListMode('studied')}
             className="px-3.5 py-2 rounded-xl bg-app-card border border-app hover:border-[var(--accent)] text-xs font-semibold flex items-center gap-2 cursor-pointer transition-all active:scale-95"
             title="مشاهده لغات مطالعه‌شده"
           >
-            <Sparkles className="w-4 h-4 text-[var(--accent-text)]" />
+            <Sparkles className="w-4 h-4" style={{ color: 'var(--stat-1)' }} />
             <span className="text-app-muted">Studied:</span>
-            <span className="font-mono text-app-main">{totalStudied}</span>
+            <span className="font-mono font-bold" style={{ color: 'var(--stat-1)' }}>
+              {totalStudied}
+            </span>
           </button>
-          <div className="px-3.5 py-2 rounded-xl bg-app-card border border-app text-xs font-semibold flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setWordListMode('mastered')}
+            className="px-3.5 py-2 rounded-xl bg-app-card border border-app hover:border-[var(--accent)] text-xs font-semibold flex items-center gap-2 cursor-pointer transition-all active:scale-95"
+            title="مشاهده لغات تسلط کامل"
+          >
+            <Target className="w-4 h-4" style={{ color: 'var(--stat-2)' }} />
             <span className="text-app-muted">Mastered:</span>
-            <span className="font-mono text-emerald-500">{totalMastered}</span>
-          </div>
+            <span className="font-mono font-bold" style={{ color: 'var(--stat-2)' }}>
+              {totalMastered}
+            </span>
+          </button>
         </div>
       </div>
 
@@ -195,7 +205,12 @@ export const VocabDashboard: React.FC<Props> = ({ onSelectBook, onStartReview })
         </div>
       </div>
 
-      <StudiedWordsModal isOpen={showStudiedModal} onClose={() => setShowStudiedModal(false)} />
+      <StudiedWordsModal
+        isOpen={wordListMode !== null}
+        mode={wordListMode ?? 'studied'}
+        onClose={() => setWordListMode(null)}
+        onStartReview={onStartReview}
+      />
     </div>
   );
 };

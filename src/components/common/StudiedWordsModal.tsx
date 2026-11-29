@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Book, Cloud, Search, Target, Volume2, X } from 'lucide-react';
+import { Book, Cloud, Play, Search, Target, Volume2, X } from 'lucide-react';
 import { vocabProgressService } from '../../services/vocabProgressService';
 import { VocabularyMediaService } from '../../services/vocabularyMediaService';
 import {
@@ -19,6 +19,7 @@ interface Props {
   isOpen: boolean;
   onClose: () => void;
   mode?: WordListMode;
+  onStartReview?: (reviewWords: EEWWord[]) => void;
 }
 
 const MODE_META: Record<
@@ -48,7 +49,12 @@ const MODE_META: Record<
   },
 };
 
-export const StudiedWordsModal: React.FC<Props> = ({ isOpen, onClose, mode = 'studied' }) => {
+export const StudiedWordsModal: React.FC<Props> = ({
+  isOpen,
+  onClose,
+  mode = 'studied',
+  onStartReview,
+}) => {
   const [search, setSearch] = useState('');
 
   useEffect(() => {
@@ -75,7 +81,11 @@ export const StudiedWordsModal: React.FC<Props> = ({ isOpen, onClose, mode = 'st
         if (mode === 'due') return p.box > 0 && p.nextReviewAt <= now;
         return p.box > 0;
       })
-      .sort((a, b) => (b.lastSeenAt || 0) - (a.lastSeenAt || 0))
+      .sort((a, b) =>
+        mode === 'due'
+          ? (a.nextReviewAt || 0) - (b.nextReviewAt || 0)
+          : (b.lastSeenAt || 0) - (a.lastSeenAt || 0)
+      )
       .map((p) => ({
         word: wordMap.get(p.wordId)!,
         progress: p,
@@ -193,6 +203,24 @@ export const StudiedWordsModal: React.FC<Props> = ({ isOpen, onClose, mode = 'st
             ))
           )}
         </div>
+
+        {mode === 'due' && studiedWordsList.length > 0 && onStartReview && (
+          <div className="p-4 border-t border-app bg-app-card flex justify-center">
+            <button
+              type="button"
+              onClick={() => {
+                const wordsToReview = studiedWordsList.map((item) => item.word);
+                onClose();
+                onStartReview(wordsToReview);
+              }}
+              className="w-full sm:w-auto px-7 py-3 rounded-xl bg-[var(--accent)] hover:opacity-90 active:scale-[0.98] text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer font-persian"
+              dir="rtl"
+            >
+              <Play className="w-4 h-4 fill-current" />
+              <span>شروع مرور ({studiedWordsList.length})</span>
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );
