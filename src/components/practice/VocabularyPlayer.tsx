@@ -11,7 +11,11 @@ interface Props {
   words: EEWWord[];
   onBack: () => void;
   isReviewMode?: boolean;
+  ttsRate?: number;
+  onChangeTtsRate?: (rate: number) => void;
 }
+
+const SPEED_OPTIONS = [0.7, 0.85, 1.0, 1.15, 1.25];
 
 type Step = 'typing' | 'reveal' | 'rating';
 
@@ -57,7 +61,13 @@ const RATING_OPTIONS: {
   },
 ];
 
-export const VocabularyPlayer: React.FC<Props> = ({ words, onBack, isReviewMode = false }) => {
+export const VocabularyPlayer: React.FC<Props> = ({
+  words,
+  onBack,
+  isReviewMode = false,
+  ttsRate = 0.85,
+  onChangeTtsRate,
+}) => {
   const [sessionWords, setSessionWords] = useState<EEWWord[]>(words);
   const [requeuedIds, setRequeuedIds] = useState<Record<string, boolean>>({});
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -386,16 +396,32 @@ export const VocabularyPlayer: React.FC<Props> = ({ words, onBack, isReviewMode 
                     />
                   )}
                 </div>
-                <button
-                  onClick={() => {
-                    VocabularyMediaService.unlockAudio();
-                    VocabularyMediaService.playExample(word.exampleAudio, word.exampleEn);
-                  }}
-                  className="p-2 shrink-0 rounded-full bg-app-card/80 border border-app text-[var(--accent-text)] hover:bg-[var(--accent)] hover:text-white transition-all cursor-pointer active:scale-95"
-                  title="Play Example"
-                >
-                  <Volume2 className="w-4 h-4" />
-                </button>
+                <div className="flex flex-col items-center gap-1.5 shrink-0">
+                  <button
+                    onClick={() => {
+                      VocabularyMediaService.unlockAudio();
+                      VocabularyMediaService.playExample(word.exampleAudio, word.exampleEn);
+                    }}
+                    className="p-2 rounded-full bg-app-card/80 border border-app text-[var(--accent-text)] hover:bg-[var(--accent)] hover:text-white transition-all cursor-pointer active:scale-95"
+                    title="Play Example"
+                  >
+                    <Volume2 className="w-4 h-4" />
+                  </button>
+                  {onChangeTtsRate && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const idx = SPEED_OPTIONS.indexOf(ttsRate);
+                        const next = SPEED_OPTIONS[(idx + 1) % SPEED_OPTIONS.length];
+                        onChangeTtsRate(next);
+                      }}
+                      className="px-1.5 py-0.5 rounded-md bg-app-card/80 border border-app text-[10px] font-mono font-semibold text-app-muted hover:text-[var(--accent-text)] transition-colors cursor-pointer"
+                      title="تغییر سرعت پخش"
+                    >
+                      {ttsRate}x
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
 

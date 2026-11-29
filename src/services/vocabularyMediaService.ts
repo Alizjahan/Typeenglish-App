@@ -3,6 +3,17 @@ export class VocabularyMediaService {
   private static audioEnabled: boolean = false;
   private static preloadedUrls: Set<string> = new Set();
   private static audioBlobCache: Map<string, string> = new Map();
+  private static customRate: number = 0.85;
+
+  static setRate(rate: number) {
+    if (Number.isFinite(rate) && rate >= 0.5 && rate <= 1.5) {
+      this.customRate = rate;
+    }
+  }
+
+  static getRate(): number {
+    return this.customRate;
+  }
 
   // Resolvers
   static resolveImage(filename: string): string {
@@ -78,8 +89,8 @@ export class VocabularyMediaService {
     const engVoice = voices.find(v => v.lang.startsWith('en-US') || v.lang.startsWith('en-GB')) || voices.find(v => v.lang.startsWith('en'));
     if (engVoice) utterance.voice = engVoice;
     
-    // Slight adjustments for examples vs single words
-    utterance.rate = isExample ? 0.85 : 0.9;
+    // Use customRate for examples; for single words keep natural speed scaled gently
+    utterance.rate = isExample ? this.customRate : Math.min(1.25, this.customRate + 0.1);
     
     window.speechSynthesis.speak(utterance);
   }
@@ -94,9 +105,7 @@ export class VocabularyMediaService {
 
     try {
       const audio = new Audio(this.getPlayableAudioSrc(filename));
-      if (isExample) {
-        audio.playbackRate = 0.85;
-      }
+      audio.playbackRate = isExample ? this.customRate : Math.min(1.25, Math.max(0.75, this.customRate + 0.15));
       this.currentAudio = audio;
       await audio.play();
       this.audioEnabled = true;
@@ -112,9 +121,7 @@ export class VocabularyMediaService {
           window.removeEventListener('pointerdown', playOnGesture);
           window.removeEventListener('keydown', playOnGesture);
           const retryAudio = new Audio(this.getPlayableAudioSrc(filename));
-          if (isExample) {
-            retryAudio.playbackRate = 0.85;
-          }
+          retryAudio.playbackRate = isExample ? this.customRate : Math.min(1.25, Math.max(0.75, this.customRate + 0.15));
           this.currentAudio = retryAudio;
           retryAudio.play().then(() => {
             this.audioEnabled = true;

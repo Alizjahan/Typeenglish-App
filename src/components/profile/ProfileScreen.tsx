@@ -302,6 +302,31 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               style={{ width: `${goalPercent}%` }}
             />
           </div>
+
+          <div className="flex items-center justify-between pt-2 border-t border-app">
+            <span className="text-xs text-app-muted font-persian">سرعت پخش صوت</span>
+            <div className="flex items-center gap-1">
+              {[0.7, 0.85, 1.0, 1.15, 1.25].map((rate) => {
+                const active = (user.settings.ttsRate ?? 0.85) === rate;
+                return (
+                  <button
+                    key={rate}
+                    type="button"
+                    onClick={() =>
+                      onUpdateUser({ settings: { ...user.settings, ttsRate: rate } })
+                    }
+                    className={`px-2 py-1 rounded-lg font-mono text-[11px] font-semibold transition-all cursor-pointer ${
+                      active
+                        ? 'bg-[var(--accent)] text-white'
+                        : 'bg-app-elevated text-app-muted hover:text-app-main'
+                    }`}
+                  >
+                    {rate}x
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
       </div>
 

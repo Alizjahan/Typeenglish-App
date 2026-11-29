@@ -3,6 +3,7 @@ import { User, UserProgress, NavigationTab } from './types';
 import { storageService } from './services/storageService';
 import { supabase } from './services/supabaseClient';
 import { cloudSyncService } from './services/cloudSyncService';
+import { VocabularyMediaService } from './services/vocabularyMediaService';
 import { BottomNav } from './components/common/BottomNav';
 import { VocabDashboard } from './components/practice/VocabDashboard';
 import { VocabularyPlayer } from './components/practice/VocabularyPlayer';
@@ -42,6 +43,10 @@ export default function App() {
     const theme = user.settings.appTheme || 'light-warm';
     document.documentElement.setAttribute('data-theme', theme);
   }, [user.settings.appTheme]);
+
+  useEffect(() => {
+    VocabularyMediaService.setRate(user.settings.ttsRate ?? 0.85);
+  }, [user.settings.ttsRate]);
 
   useEffect(() => {
     let mounted = true;
@@ -159,6 +164,10 @@ export default function App() {
                 <VocabularyPlayer
                   words={activeWords}
                   isReviewMode={isReviewMode}
+                  ttsRate={user.settings.ttsRate ?? 0.85}
+                  onChangeTtsRate={(rate) =>
+                    handleUpdateUser({ settings: { ...user.settings, ttsRate: rate } })
+                  }
                   onBack={() => {
                     setActiveWords(null);
                     setIsReviewMode(false);
