@@ -33,7 +33,7 @@ interface ProfileScreenProps {
 
 const THEMES = [
   { id: 'dark-midnight', label: 'Dark Obsidian', bg: '#0a0a0c', accent: '#10b981' },
-  { id: 'dark-slate', label: 'Dark Warm', bg: '#141210', accent: '#0d9488' },
+  { id: 'dark-slate', label: 'Dark Mocha', bg: '#13131d', accent: '#8b5cf6' },
   { id: 'light-clean', label: 'Light Sage', bg: '#edf2ef', accent: '#059669' },
   { id: 'light-warm', label: 'Light Warm', bg: '#f4efe6', accent: '#0d9488' },
 ] as const;
@@ -404,7 +404,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               <Book className="w-4 h-4 text-[var(--accent-text)]" />
               <span>Studied</span>
             </div>
-            <span className="text-[11px] text-[var(--accent-text)] font-persian">
+            <span className="text-[11px] text-app-muted group-hover:text-[var(--accent-text)] transition-colors font-persian">
               مطالعه‌شده (مشاهده لیست)
             </span>
           </div>
@@ -416,14 +416,14 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         <div className="p-4 sm:p-5 rounded-2xl bg-app-card border border-app shadow-sm">
           <div className="flex items-center justify-between text-app-muted text-xs mb-2">
             <div className="flex items-center gap-1.5">
-              <Target className="w-4 h-4 text-emerald-500" />
+              <Target className="w-4 h-4 text-[var(--accent-text)]" />
               <span>Mastered</span>
             </div>
-            <span className="text-[11px] text-emerald-500 font-persian">
+            <span className="text-[11px] text-app-muted font-persian">
               تسلط کامل
             </span>
           </div>
-          <div className="text-2xl sm:text-3xl font-bold text-emerald-500 font-mono">
+          <div className="text-2xl sm:text-3xl font-bold text-app-main font-mono">
             {vocabData.mastered}
           </div>
         </div>
@@ -431,14 +431,14 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         <div className="p-4 sm:p-5 rounded-2xl bg-app-card border border-app shadow-sm">
           <div className="flex items-center justify-between text-app-muted text-xs mb-2">
             <div className="flex items-center gap-1.5">
-              <Cloud className="w-4 h-4 text-amber-500" />
+              <Cloud className="w-4 h-4 text-[var(--accent-text)]" />
               <span>Due Now</span>
             </div>
-            <span className="text-[11px] text-amber-500 font-persian">
+            <span className="text-[11px] text-app-muted font-persian">
               آماده مرور
             </span>
           </div>
-          <div className="text-2xl sm:text-3xl font-bold text-amber-500 font-mono">
+          <div className="text-2xl sm:text-3xl font-bold text-app-main font-mono">
             {vocabData.due}
           </div>
         </div>

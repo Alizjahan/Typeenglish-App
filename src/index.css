@@ -51,19 +51,19 @@
   --accent-text: #34d399;
 }
 
-/* Dark 2: Dark Warm (Warm Espresso + Cream Text + Teal — Dark twin of Light Warm) */
+/* Dark 2: Dark Mocha (Refined Deep Mocha + Soft Violet) */
 [data-theme="dark-slate"] {
   color-scheme: dark;
-  --bg-main: #141210;
-  --bg-card: #1d1a17;
-  --bg-elevated: #28231f;
-  --bg-elevated-hover: #332d28;
-  --text-main: #f5f0e8;
-  --text-muted: #a89f94;
-  --border-subtle: rgba(245, 240, 232, 0.09);
-  --accent: #0d9488;
-  --accent-soft: rgba(20, 184, 166, 0.15);
-  --accent-text: #2dd4bf;
+  --bg-main: #13131d;
+  --bg-card: #1b1b29;
+  --bg-elevated: #252638;
+  --bg-elevated-hover: #303248;
+  --text-main: #e2e8f8;
+  --text-muted: #9ca4c2;
+  --border-subtle: rgba(226, 232, 248, 0.09);
+  --accent: #8b5cf6;
+  --accent-soft: rgba(139, 92, 246, 0.15);
+  --accent-text: #a78bfa;
 }
 
 /* Light 1: Soft Sage (Airy Minimalist Sage + Emerald) */
