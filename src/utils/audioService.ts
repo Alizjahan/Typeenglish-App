@@ -74,8 +74,35 @@ class AudioPool {
     });
   }
 
+  private playErrorBuzz() {
+    const ctx = this.getContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    // Crisp, unmistakable low two-pulse error buzz
+    [0, 0.065].forEach((offset) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sawtooth';
+      const start = now + offset;
+      osc.frequency.setValueAtTime(165 - offset * 400, start);
+      osc.frequency.exponentialRampToValueAtTime(85, start + 0.055);
+      gain.gain.setValueAtTime(0.18, start);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.055);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + 0.055);
+    });
+  }
+
   play(key: string) {
     if (this.isMuted) return;
+
+    if (key === 'wrong') {
+      this.playErrorBuzz();
+      return;
+    }
 
     if (key === 'success' || key === 'star') {
       this.playSuccessChime();
