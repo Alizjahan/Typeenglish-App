@@ -89,8 +89,7 @@ export class VocabularyMediaService {
     const engVoice = voices.find(v => v.lang.startsWith('en-US') || v.lang.startsWith('en-GB')) || voices.find(v => v.lang.startsWith('en'));
     if (engVoice) utterance.voice = engVoice;
     
-    // Use customRate for examples; for single words keep natural speed scaled gently
-    utterance.rate = isExample ? this.customRate : Math.min(1.25, this.customRate + 0.1);
+    utterance.rate = this.customRate;
     
     window.speechSynthesis.speak(utterance);
   }
@@ -105,7 +104,7 @@ export class VocabularyMediaService {
 
     try {
       const audio = new Audio(this.getPlayableAudioSrc(filename));
-      audio.playbackRate = isExample ? this.customRate : Math.min(1.25, Math.max(0.75, this.customRate + 0.15));
+      audio.playbackRate = this.customRate;
       this.currentAudio = audio;
       await audio.play();
       this.audioEnabled = true;
@@ -121,7 +120,7 @@ export class VocabularyMediaService {
           window.removeEventListener('pointerdown', playOnGesture);
           window.removeEventListener('keydown', playOnGesture);
           const retryAudio = new Audio(this.getPlayableAudioSrc(filename));
-          retryAudio.playbackRate = isExample ? this.customRate : Math.min(1.25, Math.max(0.75, this.customRate + 0.15));
+          retryAudio.playbackRate = this.customRate;
           this.currentAudio = retryAudio;
           retryAudio.play().then(() => {
             this.audioEnabled = true;

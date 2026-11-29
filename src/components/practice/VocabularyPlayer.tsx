@@ -273,16 +273,32 @@ export const VocabularyPlayer: React.FC<Props> = ({
                 </span>
               )}
             </div>
-            <button
-              onClick={() => {
-                VocabularyMediaService.unlockAudio();
-                VocabularyMediaService.playWord(word.audio, word.word);
-              }}
-              className="p-2.5 rounded-xl bg-[var(--accent-soft)] text-[var(--accent-text)] hover:bg-[var(--accent)] hover:text-white transition-all cursor-pointer shrink-0 active:scale-95"
-              title="Play Pronunciation"
-            >
-              <Volume2 className="w-5 h-5" />
-            </button>
+            <div className="flex flex-col items-center gap-1 shrink-0">
+              <button
+                onClick={() => {
+                  VocabularyMediaService.unlockAudio();
+                  VocabularyMediaService.playWord(word.audio, word.word);
+                }}
+                className="p-2.5 rounded-xl bg-[var(--accent-soft)] text-[var(--accent-text)] hover:bg-[var(--accent)] hover:text-white transition-all cursor-pointer active:scale-95"
+                title="Play Pronunciation"
+              >
+                <Volume2 className="w-5 h-5" />
+              </button>
+              {onChangeTtsRate && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const idx = SPEED_OPTIONS.indexOf(ttsRate);
+                    const next = SPEED_OPTIONS[(idx + 1) % SPEED_OPTIONS.length];
+                    onChangeTtsRate(next);
+                  }}
+                  className="px-1.5 py-0.5 rounded-md bg-app-elevated border border-app text-[10px] font-mono font-semibold text-app-muted hover:text-[var(--accent-text)] transition-colors cursor-pointer"
+                  title="تغییر سرعت پخش"
+                >
+                  {ttsRate}x
+                </button>
+              )}
+            </div>
           </div>
 
           <div className="aspect-square max-h-[150px] sm:max-h-[190px] md:max-h-[260px] w-full mx-auto bg-app-elevated/40 rounded-xl border border-app overflow-hidden flex items-center justify-center relative">
@@ -337,16 +353,32 @@ export const VocabularyPlayer: React.FC<Props> = ({
                   </span>
                 )}
               </div>
-              <button
-                onClick={() => {
-                  VocabularyMediaService.unlockAudio();
-                  VocabularyMediaService.playWord(word.audio, word.word);
-                }}
-                className="p-2.5 rounded-xl bg-[var(--accent-soft)] text-[var(--accent-text)] hover:bg-[var(--accent)] hover:text-white transition-all cursor-pointer shrink-0 active:scale-95"
-                title="Play Pronunciation"
-              >
-                <Volume2 className="w-5 h-5" />
-              </button>
+              <div className="flex items-center gap-2 shrink-0">
+                {onChangeTtsRate && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const idx = SPEED_OPTIONS.indexOf(ttsRate);
+                      const next = SPEED_OPTIONS[(idx + 1) % SPEED_OPTIONS.length];
+                      onChangeTtsRate(next);
+                    }}
+                    className="px-2 py-1 rounded-lg bg-app-elevated border border-app text-[11px] font-mono font-semibold text-app-muted hover:text-[var(--accent-text)] transition-colors cursor-pointer"
+                    title="تغییر سرعت پخش"
+                  >
+                    {ttsRate}x
+                  </button>
+                )}
+                <button
+                  onClick={() => {
+                    VocabularyMediaService.unlockAudio();
+                    VocabularyMediaService.playWord(word.audio, word.word);
+                  }}
+                  className="p-2.5 rounded-xl bg-[var(--accent-soft)] text-[var(--accent-text)] hover:bg-[var(--accent)] hover:text-white transition-all cursor-pointer active:scale-95"
+                  title="Play Pronunciation"
+                >
+                  <Volume2 className="w-5 h-5" />
+                </button>
+              </div>
             </div>
 
             {/* Definitions & Example (with inline Persian when revealed) */}
