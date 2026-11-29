@@ -32,8 +32,8 @@ interface ProfileScreenProps {
 }
 
 const THEMES = [
-  { id: 'dark-midnight', label: 'Dark Nord', bg: '#131720', accent: '#0ea5e9' },
-  { id: 'dark-slate', label: 'Dark Mocha', bg: '#181825', accent: '#8b5cf6' },
+  { id: 'dark-midnight', label: 'Dark Obsidian', bg: '#0a0a0c', accent: '#10b981' },
+  { id: 'dark-slate', label: 'Dark Warm', bg: '#141210', accent: '#0d9488' },
   { id: 'light-clean', label: 'Light Sage', bg: '#edf2ef', accent: '#059669' },
   { id: 'light-warm', label: 'Light Warm', bg: '#f4efe6', accent: '#0d9488' },
 ] as const;
