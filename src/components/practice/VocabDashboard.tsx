@@ -193,10 +193,16 @@ export const VocabDashboard: React.FC<Props> = ({ onSelectBook, onStartReview })
                     New: <strong className="text-app-main font-mono">{book.vocab.length - studied}</strong>
                   </span>
                   <span>
-                    Due: <strong className="text-amber-500 font-mono">{due}</strong>
+                    Due:{' '}
+                    <strong className="font-mono" style={{ color: 'var(--stat-3)' }}>
+                      {due}
+                    </strong>
                   </span>
                   <span>
-                    Mastered: <strong className="text-emerald-500 font-mono">{mastered}</strong>
+                    Mastered:{' '}
+                    <strong className="font-mono" style={{ color: 'var(--stat-2)' }}>
+                      {mastered}
+                    </strong>
                   </span>
                 </div>
               </button>
