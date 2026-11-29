@@ -121,7 +121,12 @@ export const StudiedWordsModal: React.FC<Props> = ({ isOpen, onClose }) => {
                       <span className="font-bold text-sm sm:text-base text-app-main truncate">
                         {word.word}
                       </span>
-                      <span className="text-xs font-mono text-app-muted">/{word.ipa}/</span>
+                      <span
+                        className="text-xs text-app-muted tracking-normal"
+                        style={{ fontFamily: "'Noto Sans', system-ui, -apple-system, sans-serif" }}
+                      >
+                        /{word.ipa}/
+                      </span>
                     </div>
                     <p className="text-xs sm:text-sm text-[var(--accent-text)] font-persian truncate" dir="rtl">
                       {fa}
