@@ -176,7 +176,7 @@ export const VocabularyPlayer: React.FC<Props> = ({ words, onBack, isReviewMode 
   }
 
   return (
-    <div className="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-3 sm:py-5 flex flex-col gap-3">
+    <div className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-4 flex flex-col gap-3">
       {/* Top Navigation Bar */}
       <div className="flex items-center justify-between gap-3">
         <button
@@ -236,11 +236,42 @@ export const VocabularyPlayer: React.FC<Props> = ({ words, onBack, isReviewMode 
         </div>
       </div>
 
-      {/* Main Word Card */}
-      <div className="flex flex-col md:flex-row gap-4 items-start">
-        {/* Image Section */}
-        <div className="w-full md:w-1/4 shrink-0">
-          <div className="aspect-square max-h-[150px] sm:max-h-[200px] md:max-h-none mx-auto bg-app-card rounded-2xl border border-app overflow-hidden flex items-center justify-center relative shadow-sm">
+      {/* Main Word Card - Wide 2-Column on Desktop to eliminate vertical scroll */}
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+        {/* Left Column: Image + Word + IPA + Hint */}
+        <div className="md:col-span-4 bg-app-card rounded-2xl border border-app p-4 shadow-sm flex flex-col gap-3">
+          <div className="flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                <h2 className="text-2xl sm:text-3xl font-bold text-app-main tracking-tight">
+                  {word.word}
+                </h2>
+                <span className="text-[var(--accent-text)] font-mono text-sm">
+                  /{word.ipa}/
+                </span>
+              </div>
+              {step === 'rating' && (
+                <span
+                  className="inline-block mt-1 px-3 py-0.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent-text)] font-bold text-base font-persian"
+                  dir="rtl"
+                >
+                  {WORD_TRANSLATIONS_FA[word.word] ?? word.word}
+                </span>
+              )}
+            </div>
+            <button
+              onClick={() => {
+                VocabularyMediaService.unlockAudio();
+                VocabularyMediaService.playWord(word.audio, word.word);
+              }}
+              className="p-2.5 rounded-xl bg-[var(--accent-soft)] text-[var(--accent-text)] hover:bg-[var(--accent)] hover:text-white transition-all cursor-pointer shrink-0 active:scale-95"
+              title="Play Pronunciation"
+            >
+              <Volume2 className="w-5 h-5" />
+            </button>
+          </div>
+
+          <div className="aspect-square max-h-[150px] sm:max-h-[190px] md:max-h-[220px] w-full mx-auto bg-app-elevated/40 rounded-xl border border-app overflow-hidden flex items-center justify-center relative">
             {word.image && !imageError ? (
               <img
                 key={word.image}
@@ -256,52 +287,23 @@ export const VocabularyPlayer: React.FC<Props> = ({ words, onBack, isReviewMode 
               </div>
             )}
           </div>
+
+          {word.hint && step === 'typing' && (
+            <div className="rounded-xl bg-amber-500/8 border border-amber-500/20 px-3 py-2 flex gap-2 items-start">
+              <Lightbulb className="w-3.5 h-3.5 text-amber-500 mt-0.5 shrink-0" />
+              <p
+                className="text-app-main text-xs leading-snug"
+                dangerouslySetInnerHTML={{ __html: word.hint }}
+              />
+            </div>
+          )}
         </div>
 
-        {/* Content Section */}
-        <div className="w-full md:w-3/4">
+        {/* Right Column: Definition, Example, and Typing / Rating */}
+        <div className="md:col-span-8">
           <div className="bg-app-card rounded-2xl border border-app p-4 sm:p-5 shadow-sm flex flex-col gap-3">
-            {/* Word + IPA + Revealed Headword Meaning + Audio */}
-            <div className="flex justify-between items-center gap-3">
-              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <h2 className="text-2xl sm:text-3xl font-bold text-app-main tracking-tight">
-                  {word.word}
-                </h2>
-                <span className="text-[var(--accent-text)] font-mono text-sm sm:text-base">
-                  /{word.ipa}/
-                </span>
-                {step === 'rating' && (
-                  <span
-                    className="px-3 py-0.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent-text)] font-bold text-base sm:text-lg font-persian"
-                    dir="rtl"
-                  >
-                    {WORD_TRANSLATIONS_FA[word.word] ?? word.word}
-                  </span>
-                )}
-              </div>
-              <button
-                onClick={() => {
-                  VocabularyMediaService.unlockAudio();
-                  VocabularyMediaService.playWord(word.audio, word.word);
-                }}
-                className="p-2.5 rounded-xl bg-[var(--accent-soft)] text-[var(--accent-text)] hover:bg-[var(--accent)] hover:text-white transition-all cursor-pointer shrink-0 active:scale-95"
-                title="Play Pronunciation"
-              >
-                <Volume2 className="w-5 h-5" />
-              </button>
-            </div>
-
-            {/* Definitions & Hint (with inline Persian when revealed) */}
-            <div className="space-y-2">
-              {word.hint && step === 'typing' && (
-                <div className="rounded-xl bg-amber-500/8 border border-amber-500/20 px-3.5 py-2 flex gap-2 items-start">
-                  <Lightbulb className="w-3.5 h-3.5 text-amber-500 mt-0.5 shrink-0" />
-                  <p
-                    className="text-app-main text-xs sm:text-sm leading-snug"
-                    dangerouslySetInnerHTML={{ __html: word.hint }}
-                  />
-                </div>
-              )}
+            {/* Definitions & Example (with inline Persian when revealed) */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
 
               <div className="rounded-xl bg-app-elevated/70 border border-app px-3.5 py-2.5 space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
