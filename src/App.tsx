@@ -43,7 +43,6 @@ const THEME_BAR_COLORS: Record<string, string> = {
   'dark-midnight': '#181411',
   default: '#181411',
   'dark-slate': '#13131d',
-  'dark-cyan': '#0c1418',
   'light-clean': '#edf2ef',
   light: '#edf2ef',
   'light-warm': '#f4efe6',

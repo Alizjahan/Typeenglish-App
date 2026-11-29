@@ -38,7 +38,6 @@ interface ProfileScreenProps {
 const THEMES = [
   { id: 'dark-midnight', label: 'Dark Warm', bg: '#181411', accent: '#0d9488' },
   { id: 'dark-slate', label: 'Dark Mocha', bg: '#13131d', accent: '#8b5cf6' },
-  { id: 'dark-cyan', label: 'Dark Turquoise', bg: '#0c1418', accent: '#06b6d4' },
   { id: 'light-clean', label: 'Light Sage', bg: '#edf2ef', accent: '#059669' },
   { id: 'light-warm', label: 'Light Warm', bg: '#f4efe6', accent: '#0d9488' },
   { id: 'light-rose', label: 'Light Rose', bg: '#f8eff2', accent: '#db2777' },
@@ -499,6 +498,8 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                   key={t.id}
                   onClick={() => onUpdateUser({ settings: { ...user.settings, appTheme: t.id } })}
                   className={`p-3 rounded-xl border text-sm font-semibold transition-all flex items-center justify-between cursor-pointer ${
+                    t.id === 'light-rose' ? 'col-span-2' : ''
+                  } ${
                     isSelected
                       ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-text)]'
                       : 'border-app bg-app-elevated hover-app-elevated text-app-main'

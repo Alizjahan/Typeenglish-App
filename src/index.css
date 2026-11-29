@@ -94,35 +94,6 @@
   --rate-4-soft: rgba(96, 165, 250, 0.16);
 }
 
-/* Dark 3: Dark Turquoise (Deep Ocean Midnight + Crisp Turquoise/Cyan) */
-[data-theme="dark-cyan"] {
-  color-scheme: dark;
-  --bg-main: #0c1418;
-  --bg-card: #121e24;
-  --bg-elevated: #1a2a32;
-  --bg-elevated-hover: #223742;
-  --text-main: #ecfeff;
-  --text-muted: #8fb3be;
-  --border-subtle: rgba(165, 243, 252, 0.1);
-  --accent: #06b6d4;
-  --accent-soft: rgba(6, 182, 212, 0.16);
-  --accent-text: #22d3ee;
-  --stat-1: #22d3ee;
-  --stat-1-soft: rgba(34, 211, 238, 0.15);
-  --stat-2: #34d399;
-  --stat-2-soft: rgba(52, 211, 153, 0.15);
-  --stat-3: #38bdf8;
-  --stat-3-soft: rgba(56, 189, 248, 0.15);
-  --rate-1: #f59e0b;
-  --rate-1-soft: rgba(245, 158, 11, 0.16);
-  --rate-2: #38bdf8;
-  --rate-2-soft: rgba(56, 189, 248, 0.16);
-  --rate-3: #22d3ee;
-  --rate-3-soft: rgba(34, 211, 238, 0.16);
-  --rate-4: #2dd4bf;
-  --rate-4-soft: rgba(45, 212, 191, 0.16);
-}
-
 /* Light 1: Soft Sage (Airy Minimalist Sage + Emerald) */
 [data-theme="light-clean"],
 [data-theme="light"] {
