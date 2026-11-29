@@ -136,7 +136,7 @@ export interface UserSettings {
   showPersianDefault: boolean;
   persianAlwaysAvailable: boolean;
   typingSound: boolean;
-  appTheme: 'dark-midnight' | 'dark-slate' | 'light-clean' | 'light-warm' | 'light-rose' | 'default' | 'light';
+  appTheme: 'dark-midnight' | 'dark-slate' | 'dark-cyan' | 'light-clean' | 'light-warm' | 'light-rose' | 'default' | 'light';
 }
 
 export interface User {

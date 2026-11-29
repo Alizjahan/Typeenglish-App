@@ -39,9 +39,26 @@ export default function App() {
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
 
+const THEME_BAR_COLORS: Record<string, string> = {
+  'dark-midnight': '#181411',
+  default: '#181411',
+  'dark-slate': '#13131d',
+  'dark-cyan': '#0c1418',
+  'light-clean': '#edf2ef',
+  light: '#edf2ef',
+  'light-warm': '#f4efe6',
+  'light-rose': '#f8eff2',
+};
+
   useEffect(() => {
     const theme = user.settings.appTheme || 'light-warm';
     document.documentElement.setAttribute('data-theme', theme);
+    const barColor = THEME_BAR_COLORS[theme] || '#f4efe6';
+    const metaThemeColor = document.querySelector('meta[name="theme-color"]');
+    if (metaThemeColor) {
+      metaThemeColor.setAttribute('content', barColor);
+    }
+    document.body.style.backgroundColor = barColor;
   }, [user.settings.appTheme]);
 
   useEffect(() => {
