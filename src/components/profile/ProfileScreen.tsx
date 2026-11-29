@@ -3,6 +3,17 @@ import { User, UserProgress } from '../../types';
 import { storageService } from '../../services/storageService';
 import { vocabProgressService } from '../../services/vocabProgressService';
 import { cloudSyncService, CloudAccountInfo } from '../../services/cloudSyncService';
+import { VocabularyMediaService } from '../../services/vocabularyMediaService';
+import {
+  book1Vocab,
+  book2Vocab,
+  book3Vocab,
+  book4Vocab,
+  book5Vocab,
+  book6Vocab,
+  EEWWord,
+} from '../../data/vocabulary/eew_books';
+import { WORD_TRANSLATIONS_FA } from '../../data/vocabulary/word_translations_fa';
 import {
   UserCircle2,
   Download,
@@ -19,6 +30,9 @@ import {
   RefreshCw,
   LogIn,
   KeyRound,
+  X,
+  Volume2,
+  Search,
 } from 'lucide-react';
 
 interface ProfileScreenProps {
@@ -54,6 +68,8 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   const [confirmPass, setConfirmPass] = useState('');
   const [passBusy, setPassBusy] = useState(false);
   const [passMsg, setPassMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+  const [showStudiedModal, setShowStudiedModal] = useState(false);
+  const [studiedSearch, setStudiedSearch] = useState('');
 
   useEffect(() => {
     let mounted = true;
@@ -86,6 +102,38 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
     }
     return { studied, mastered, due };
   }, []);
+
+  const studiedWordsList = useMemo(() => {
+    if (!showStudiedModal) return [];
+    const all = vocabProgressService.getAllProgress();
+    const allBooks = [
+      ...book1Vocab,
+      ...book2Vocab,
+      ...book3Vocab,
+      ...book4Vocab,
+      ...book5Vocab,
+      ...book6Vocab,
+    ];
+    const wordMap = new Map<string, EEWWord>(allBooks.map((w) => [w.id, w]));
+    return Object.values(all)
+      .filter((p) => p.box > 0 && wordMap.has(p.wordId))
+      .sort((a, b) => (b.lastSeenAt || 0) - (a.lastSeenAt || 0))
+      .map((p) => ({
+        word: wordMap.get(p.wordId)!,
+        progress: p,
+        fa: WORD_TRANSLATIONS_FA[wordMap.get(p.wordId)!.word] ?? '',
+      }));
+  }, [showStudiedModal]);
+
+  const filteredStudiedWords = useMemo(() => {
+    const q = studiedSearch.trim().toLowerCase();
+    if (!q) return studiedWordsList;
+    return studiedWordsList.filter(
+      (item) =>
+        item.word.word.toLowerCase().includes(q) ||
+        item.fa.includes(q)
+    );
+  }, [studiedWordsList, studiedSearch]);
 
   const handleManualSync = async () => {
     if (!cloudAccount) return;
@@ -367,15 +415,24 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
 
       {/* Stats Row */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="p-4 sm:p-5 rounded-2xl bg-app-card border border-app shadow-sm">
-          <div className="flex items-center gap-1.5 text-app-muted text-xs mb-2">
-            <Book className="w-4 h-4 text-[var(--accent-text)]" />
-            <span>Studied</span>
+        <button
+          type="button"
+          onClick={() => setShowStudiedModal(true)}
+          className="p-4 sm:p-5 rounded-2xl bg-app-card border border-app hover:border-[var(--accent)] shadow-sm text-left transition-all cursor-pointer group active:scale-[0.99]"
+        >
+          <div className="flex items-center justify-between text-app-muted text-xs mb-2">
+            <div className="flex items-center gap-1.5">
+              <Book className="w-4 h-4 text-[var(--accent-text)]" />
+              <span>Studied</span>
+            </div>
+            <span className="text-[11px] text-[var(--accent-text)] opacity-80 group-hover:opacity-100 font-persian">
+              مشاهده لیست
+            </span>
           </div>
           <div className="text-2xl sm:text-3xl font-bold text-app-main font-mono">
             {vocabData.studied} <span className="text-xs font-normal text-app-muted">/ 4000</span>
           </div>
-        </div>
+        </button>
 
         <div className="p-4 sm:p-5 rounded-2xl bg-app-card border border-app shadow-sm">
           <div className="flex items-center gap-1.5 text-app-muted text-xs mb-2">
@@ -485,6 +542,105 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           </div>
         </div>
       </div>
+
+      {/* Studied Words Modal */}
+      {showStudiedModal && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-150"
+          onClick={() => setShowStudiedModal(false)}
+        >
+          <div
+            className="w-full max-w-2xl max-h-[82vh] rounded-3xl bg-app-card border border-app shadow-2xl flex flex-col overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Header */}
+            <div className="p-5 border-b border-app flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-[var(--accent-soft)] text-[var(--accent-text)] flex items-center justify-center">
+                  <Book className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="text-base font-bold text-app-main font-persian" dir="rtl">
+                    لغات مطالعه‌شده ({studiedWordsList.length})
+                  </h3>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowStudiedModal(false)}
+                className="p-2 rounded-full text-app-muted hover:text-app-main hover-app-elevated transition-colors cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Search */}
+            <div className="px-5 py-3 border-b border-app">
+              <div className="relative">
+                <Search className="w-4 h-4 text-app-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  placeholder="جستجو به انگلیسی یا فارسی..."
+                  value={studiedSearch}
+                  onChange={(e) => setStudiedSearch(e.target.value)}
+                  className="w-full pl-10 pr-4 py-2 rounded-xl bg-app-elevated border border-app text-app-main text-sm outline-none focus:border-[var(--accent)] font-persian"
+                />
+              </div>
+            </div>
+
+            {/* Words List */}
+            <div className="flex-1 overflow-y-auto p-4 space-y-2">
+              {filteredStudiedWords.length === 0 ? (
+                <div className="text-center py-10 text-sm text-app-muted font-persian" dir="rtl">
+                  لغتی یافت نشد.
+                </div>
+              ) : (
+                filteredStudiedWords.map(({ word, progress, fa }) => (
+                  <div
+                    key={word.id}
+                    className="p-3 rounded-2xl bg-app-elevated/60 border border-app flex items-center justify-between gap-3"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          VocabularyMediaService.unlockAudio();
+                          VocabularyMediaService.playWord(word.audio, word.word);
+                        }}
+                        className="p-2 rounded-xl bg-[var(--accent-soft)] text-[var(--accent-text)] hover:bg-[var(--accent)] hover:text-white transition-colors shrink-0 cursor-pointer"
+                        title="پخش تلفظ"
+                      >
+                        <Volume2 className="w-4 h-4" />
+                      </button>
+                      <div className="min-w-0">
+                        <div className="flex items-baseline gap-2">
+                          <span className="font-bold text-sm sm:text-base text-app-main truncate">
+                            {word.word}
+                          </span>
+                          <span className="text-xs font-mono text-app-muted">/{word.ipa}/</span>
+                        </div>
+                        <p className="text-xs sm:text-sm text-[var(--accent-text)] font-persian truncate" dir="rtl">
+                          {fa}
+                        </p>
+                      </div>
+                    </div>
+
+                    <span
+                      className={`text-[11px] font-mono font-semibold px-2.5 py-1 rounded-full shrink-0 ${
+                        progress.box >= 5
+                          ? 'bg-emerald-500/15 text-emerald-500'
+                          : 'bg-app-card text-app-muted border border-app'
+                      }`}
+                    >
+                      {progress.box >= 5 ? 'Mastered' : `Box ${progress.box}`}
+                    </span>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
