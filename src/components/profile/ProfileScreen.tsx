@@ -3,7 +3,7 @@ import { User, UserProgress } from '../../types';
 import { storageService } from '../../services/storageService';
 import { vocabProgressService } from '../../services/vocabProgressService';
 import { cloudSyncService, CloudAccountInfo } from '../../services/cloudSyncService';
-import { StudiedWordsModal } from '../common/StudiedWordsModal';
+import { StudiedWordsModal, WordListMode } from '../common/StudiedWordsModal';
 import {
   UserCircle2,
   Download,
@@ -20,6 +20,7 @@ import {
   RefreshCw,
   LogIn,
   KeyRound,
+  ChevronLeft,
 } from 'lucide-react';
 
 interface ProfileScreenProps {
@@ -55,7 +56,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   const [confirmPass, setConfirmPass] = useState('');
   const [passBusy, setPassBusy] = useState(false);
   const [passMsg, setPassMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
-  const [showStudiedModal, setShowStudiedModal] = useState(false);
+  const [wordListMode, setWordListMode] = useState<WordListMode | null>(null);
 
   useEffect(() => {
     let mounted = true;
@@ -394,54 +395,77 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
 
       {/* Stats Row */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <button
-          type="button"
-          onClick={() => setShowStudiedModal(true)}
-          className="p-4 sm:p-5 rounded-2xl bg-app-card border border-app hover:border-[var(--accent)] shadow-sm text-left transition-all cursor-pointer group active:scale-[0.99]"
-        >
-          <div className="flex items-center justify-between text-app-muted text-xs mb-2">
-            <div className="flex items-center gap-1.5">
-              <Book className="w-4 h-4 text-[var(--accent-text)]" />
-              <span>Studied</span>
-            </div>
-            <span className="text-[11px] text-app-muted group-hover:text-[var(--accent-text)] transition-colors font-persian">
-              مطالعه‌شده (مشاهده لیست)
-            </span>
-          </div>
-          <div className="text-2xl sm:text-3xl font-bold text-app-main font-mono">
-            {vocabData.studied} <span className="text-xs font-normal text-app-muted">/ 4000</span>
-          </div>
-        </button>
-
-        <div className="p-4 sm:p-5 rounded-2xl bg-app-card border border-app shadow-sm">
-          <div className="flex items-center justify-between text-app-muted text-xs mb-2">
-            <div className="flex items-center gap-1.5">
-              <Target className="w-4 h-4 text-[var(--accent-text)]" />
-              <span>Mastered</span>
-            </div>
-            <span className="text-[11px] text-app-muted font-persian">
-              تسلط کامل
-            </span>
-          </div>
-          <div className="text-2xl sm:text-3xl font-bold text-app-main font-mono">
-            {vocabData.mastered}
-          </div>
-        </div>
-
-        <div className="p-4 sm:p-5 rounded-2xl bg-app-card border border-app shadow-sm">
-          <div className="flex items-center justify-between text-app-muted text-xs mb-2">
-            <div className="flex items-center gap-1.5">
-              <Cloud className="w-4 h-4 text-[var(--accent-text)]" />
-              <span>Due Now</span>
-            </div>
-            <span className="text-[11px] text-app-muted font-persian">
-              آماده مرور
-            </span>
-          </div>
-          <div className="text-2xl sm:text-3xl font-bold text-app-main font-mono">
-            {vocabData.due}
-          </div>
-        </div>
+        {[
+          {
+            mode: 'studied' as const,
+            label: 'Studied',
+            faLabel: 'مطالعه‌شده',
+            value: vocabData.studied,
+            suffix: '/ 4000',
+            icon: Book,
+            colorVar: 'var(--stat-1)',
+            softVar: 'var(--stat-1-soft)',
+          },
+          {
+            mode: 'mastered' as const,
+            label: 'Mastered',
+            faLabel: 'تسلط کامل',
+            value: vocabData.mastered,
+            suffix: 'کلمه',
+            icon: Target,
+            colorVar: 'var(--stat-2)',
+            softVar: 'var(--stat-2-soft)',
+          },
+          {
+            mode: 'due' as const,
+            label: 'Due Now',
+            faLabel: 'آماده مرور',
+            value: vocabData.due,
+            suffix: 'کلمه',
+            icon: Cloud,
+            colorVar: 'var(--stat-3)',
+            softVar: 'var(--stat-3-soft)',
+          },
+        ].map((stat) => {
+          const Icon = stat.icon;
+          return (
+            <button
+              key={stat.mode}
+              type="button"
+              onClick={() => setWordListMode(stat.mode)}
+              className="p-4 sm:p-5 rounded-2xl bg-app-card border border-app hover:border-[var(--accent)]/60 shadow-sm hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.985] text-left transition-all cursor-pointer group"
+            >
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <div className="flex items-center gap-2.5">
+                  <div
+                    className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-transform group-hover:scale-105"
+                    style={{ backgroundColor: stat.softVar, color: stat.colorVar }}
+                  >
+                    <Icon className="w-4 h-4" />
+                  </div>
+                  <span className="text-xs sm:text-sm font-semibold text-app-main">
+                    {stat.label}
+                  </span>
+                </div>
+                <span className="inline-flex items-center gap-0.5 px-2.5 py-1 rounded-full bg-app-elevated text-app-muted group-hover:bg-[var(--accent-soft)] group-hover:text-[var(--accent-text)] transition-colors text-[11px] font-persian">
+                  <ChevronLeft className="w-3 h-3 transition-transform group-hover:-translate-x-0.5" />
+                  <span>{stat.faLabel}</span>
+                </span>
+              </div>
+              <div className="flex items-baseline justify-between gap-2">
+                <div className="text-2xl sm:text-3xl font-bold text-app-main font-mono">
+                  {stat.value}{' '}
+                  <span className="text-xs font-normal text-app-muted font-persian">
+                    {stat.suffix}
+                  </span>
+                </div>
+                <span className="text-[11px] text-app-muted group-hover:text-[var(--accent-text)] transition-colors font-persian">
+                  مشاهده لیست
+                </span>
+              </div>
+            </button>
+          );
+        })}
       </div>
 
       {/* Theme & Backup */}
@@ -532,7 +556,11 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         </div>
       </div>
 
-      <StudiedWordsModal isOpen={showStudiedModal} onClose={() => setShowStudiedModal(false)} />
+      <StudiedWordsModal
+        isOpen={wordListMode !== null}
+        mode={wordListMode ?? 'studied'}
+        onClose={() => setWordListMode(null)}
+      />
     </div>
   );
 };

@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { Book, Search, Volume2, X } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Book, Cloud, Search, Target, Volume2, X } from 'lucide-react';
 import { vocabProgressService } from '../../services/vocabProgressService';
 import { VocabularyMediaService } from '../../services/vocabularyMediaService';
 import {
@@ -13,13 +13,47 @@ import {
 } from '../../data/vocabulary/eew_books';
 import { WORD_TRANSLATIONS_FA } from '../../data/vocabulary/word_translations_fa';
 
+export type WordListMode = 'studied' | 'mastered' | 'due';
+
 interface Props {
   isOpen: boolean;
   onClose: () => void;
+  mode?: WordListMode;
 }
 
-export const StudiedWordsModal: React.FC<Props> = ({ isOpen, onClose }) => {
+const MODE_META: Record<
+  WordListMode,
+  { title: string; emptyText: string; icon: React.ComponentType<{ className?: string }>; colorVar: string; softVar: string }
+> = {
+  studied: {
+    title: 'لغات مطالعه‌شده',
+    emptyText: 'هنوز لغتی مطالعه نشده است.',
+    icon: Book,
+    colorVar: 'var(--stat-1)',
+    softVar: 'var(--stat-1-soft)',
+  },
+  mastered: {
+    title: 'لغات تسلط کامل',
+    emptyText: 'هنوز لغتی به سطح تسلط کامل (جعبه ۵) نرسیده است.',
+    icon: Target,
+    colorVar: 'var(--stat-2)',
+    softVar: 'var(--stat-2-soft)',
+  },
+  due: {
+    title: 'لغات آماده مرور',
+    emptyText: 'در حال حاضر لغتی آماده مرور نیست.',
+    icon: Cloud,
+    colorVar: 'var(--stat-3)',
+    softVar: 'var(--stat-3-soft)',
+  },
+};
+
+export const StudiedWordsModal: React.FC<Props> = ({ isOpen, onClose, mode = 'studied' }) => {
   const [search, setSearch] = useState('');
+
+  useEffect(() => {
+    if (isOpen) setSearch('');
+  }, [isOpen, mode]);
 
   const studiedWordsList = useMemo(() => {
     if (!isOpen) return [];
@@ -33,15 +67,21 @@ export const StudiedWordsModal: React.FC<Props> = ({ isOpen, onClose }) => {
       ...book6Vocab,
     ];
     const wordMap = new Map<string, EEWWord>(allBooks.map((w) => [w.id, w]));
+    const now = Date.now();
     return Object.values(all)
-      .filter((p) => p.box > 0 && wordMap.has(p.wordId))
+      .filter((p) => {
+        if (!wordMap.has(p.wordId)) return false;
+        if (mode === 'mastered') return p.box >= 5;
+        if (mode === 'due') return p.box > 0 && p.nextReviewAt <= now;
+        return p.box > 0;
+      })
       .sort((a, b) => (b.lastSeenAt || 0) - (a.lastSeenAt || 0))
       .map((p) => ({
         word: wordMap.get(p.wordId)!,
         progress: p,
         fa: WORD_TRANSLATIONS_FA[wordMap.get(p.wordId)!.word] ?? '',
       }));
-  }, [isOpen]);
+  }, [isOpen, mode]);
 
   const filteredWords = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -52,6 +92,9 @@ export const StudiedWordsModal: React.FC<Props> = ({ isOpen, onClose }) => {
   }, [studiedWordsList, search]);
 
   if (!isOpen) return null;
+
+  const meta = MODE_META[mode];
+  const HeaderIcon = meta.icon;
 
   return (
     <div
@@ -64,11 +107,14 @@ export const StudiedWordsModal: React.FC<Props> = ({ isOpen, onClose }) => {
       >
         <div className="p-5 border-b border-app flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[var(--accent-soft)] text-[var(--accent-text)] flex items-center justify-center">
-              <Book className="w-4 h-4" />
+            <div
+              className="w-9 h-9 rounded-xl flex items-center justify-center"
+              style={{ backgroundColor: meta.softVar, color: meta.colorVar }}
+            >
+              <HeaderIcon className="w-4 h-4" />
             </div>
             <h3 className="text-base font-bold text-app-main font-persian" dir="rtl">
-              لغات مطالعه‌شده ({studiedWordsList.length})
+              {meta.title} ({studiedWordsList.length})
             </h3>
           </div>
           <button
@@ -96,7 +142,7 @@ export const StudiedWordsModal: React.FC<Props> = ({ isOpen, onClose }) => {
         <div className="flex-1 overflow-y-auto p-4 space-y-2">
           {filteredWords.length === 0 ? (
             <div className="text-center py-10 text-sm text-app-muted font-persian" dir="rtl">
-              لغتی یافت نشد.
+              {search.trim() ? 'لغتی با این جستجو یافت نشد.' : meta.emptyText}
             </div>
           ) : (
             filteredWords.map(({ word, progress, fa }) => (

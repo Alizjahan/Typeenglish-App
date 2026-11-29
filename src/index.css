@@ -49,6 +49,12 @@
   --accent: #10b981;
   --accent-soft: rgba(16, 185, 129, 0.14);
   --accent-text: #34d399;
+  --stat-1: #34d399;
+  --stat-1-soft: rgba(52, 211, 153, 0.14);
+  --stat-2: #2dd4bf;
+  --stat-2-soft: rgba(45, 212, 191, 0.14);
+  --stat-3: #a3e635;
+  --stat-3-soft: rgba(163, 230, 53, 0.14);
 }
 
 /* Dark 2: Dark Mocha (Refined Deep Mocha + Soft Violet) */
@@ -64,6 +70,12 @@
   --accent: #8b5cf6;
   --accent-soft: rgba(139, 92, 246, 0.15);
   --accent-text: #a78bfa;
+  --stat-1: #a78bfa;
+  --stat-1-soft: rgba(167, 139, 250, 0.16);
+  --stat-2: #818cf8;
+  --stat-2-soft: rgba(129, 140, 248, 0.16);
+  --stat-3: #e879f9;
+  --stat-3-soft: rgba(232, 121, 249, 0.14);
 }
 
 /* Light 1: Soft Sage (Airy Minimalist Sage + Emerald) */
@@ -80,6 +92,12 @@
   --accent: #059669;
   --accent-soft: rgba(5, 150, 105, 0.11);
   --accent-text: #047857;
+  --stat-1: #059669;
+  --stat-1-soft: rgba(5, 150, 105, 0.12);
+  --stat-2: #0d9488;
+  --stat-2-soft: rgba(13, 148, 136, 0.12);
+  --stat-3: #65a30d;
+  --stat-3-soft: rgba(101, 163, 13, 0.12);
 
   --color-white: #132019;
   --color-zinc-100: #1e2923;
@@ -105,6 +123,12 @@
   --accent: #0d9488;
   --accent-soft: rgba(13, 148, 136, 0.12);
   --accent-text: #0f766e;
+  --stat-1: #0d9488;
+  --stat-1-soft: rgba(13, 148, 136, 0.12);
+  --stat-2: #059669;
+  --stat-2-soft: rgba(5, 150, 105, 0.12);
+  --stat-3: #0891b2;
+  --stat-3-soft: rgba(8, 145, 178, 0.12);
 
   --color-white: #1c1917;
   --color-zinc-100: #292524;
