@@ -238,15 +238,19 @@ export const VocabularyPlayer: React.FC<Props> = ({ words, onBack, isReviewMode 
 
       {/* Main Word Card - Wide 2-Column on Desktop to eliminate vertical scroll */}
       <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
-        {/* Left Column: Image + Word + IPA + Hint */}
+        {/* Left Column: Mobile Word Header + Image + Hint */}
         <div className="md:col-span-4 bg-app-card rounded-2xl border border-app p-4 shadow-sm flex flex-col gap-3">
-          <div className="flex items-center justify-between gap-2">
+          {/* Mobile-only Word Header (above image) */}
+          <div className="flex md:hidden items-center justify-between gap-2">
             <div className="min-w-0">
               <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                <h2 className="text-2xl sm:text-3xl font-bold text-app-main tracking-tight">
+                <h2 className="text-2xl font-bold text-app-main tracking-tight">
                   {word.word}
                 </h2>
-                <span className="text-[var(--accent-text)] font-mono text-sm">
+                <span
+                  className="text-[var(--accent-text)] text-sm tracking-normal"
+                  style={{ fontFamily: "'Noto Sans', system-ui, -apple-system, sans-serif" }}
+                >
                   /{word.ipa}/
                 </span>
               </div>
@@ -271,7 +275,7 @@ export const VocabularyPlayer: React.FC<Props> = ({ words, onBack, isReviewMode 
             </button>
           </div>
 
-          <div className="aspect-square max-h-[150px] sm:max-h-[190px] md:max-h-[220px] w-full mx-auto bg-app-elevated/40 rounded-xl border border-app overflow-hidden flex items-center justify-center relative">
+          <div className="aspect-square max-h-[150px] sm:max-h-[190px] md:max-h-[260px] w-full mx-auto bg-app-elevated/40 rounded-xl border border-app overflow-hidden flex items-center justify-center relative">
             {word.image && !imageError ? (
               <img
                 key={word.image}
@@ -299,9 +303,42 @@ export const VocabularyPlayer: React.FC<Props> = ({ words, onBack, isReviewMode 
           )}
         </div>
 
-        {/* Right Column: Definition, Example, and Typing / Rating */}
+        {/* Right Column: Desktop Word Header + Definition + Example + Typing / Rating */}
         <div className="md:col-span-8">
           <div className="bg-app-card rounded-2xl border border-app p-4 sm:p-5 shadow-sm flex flex-col gap-3">
+            {/* Desktop-only Word Header (to the right of image) */}
+            <div className="hidden md:flex items-center justify-between gap-3">
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <h2 className="text-3xl font-bold text-app-main tracking-tight">
+                  {word.word}
+                </h2>
+                <span
+                  className="text-[var(--accent-text)] text-base tracking-normal"
+                  style={{ fontFamily: "'Noto Sans', system-ui, -apple-system, sans-serif" }}
+                >
+                  /{word.ipa}/
+                </span>
+                {step === 'rating' && (
+                  <span
+                    className="px-3 py-0.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent-text)] font-bold text-lg font-persian"
+                    dir="rtl"
+                  >
+                    {WORD_TRANSLATIONS_FA[word.word] ?? word.word}
+                  </span>
+                )}
+              </div>
+              <button
+                onClick={() => {
+                  VocabularyMediaService.unlockAudio();
+                  VocabularyMediaService.playWord(word.audio, word.word);
+                }}
+                className="p-2.5 rounded-xl bg-[var(--accent-soft)] text-[var(--accent-text)] hover:bg-[var(--accent)] hover:text-white transition-all cursor-pointer shrink-0 active:scale-95"
+                title="Play Pronunciation"
+              >
+                <Volume2 className="w-5 h-5" />
+              </button>
+            </div>
+
             {/* Definitions & Example (with inline Persian when revealed) */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
 
