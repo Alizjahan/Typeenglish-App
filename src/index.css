@@ -55,6 +55,14 @@
   --stat-2-soft: rgba(52, 211, 153, 0.15);
   --stat-3: #fbbf24;
   --stat-3-soft: rgba(251, 191, 36, 0.15);
+  --rate-1: #fb923c;
+  --rate-1-soft: rgba(251, 146, 60, 0.16);
+  --rate-2: #fbbf24;
+  --rate-2-soft: rgba(251, 191, 36, 0.16);
+  --rate-3: #2dd4bf;
+  --rate-3-soft: rgba(45, 212, 191, 0.16);
+  --rate-4: #34d399;
+  --rate-4-soft: rgba(52, 211, 153, 0.16);
 }
 
 /* Dark 2: Dark Mocha (Refined Deep Mocha + Soft Violet) */
@@ -76,6 +84,14 @@
   --stat-2-soft: rgba(56, 189, 248, 0.15);
   --stat-3: #f472b6;
   --stat-3-soft: rgba(244, 114, 182, 0.15);
+  --rate-1: #f472b6;
+  --rate-1-soft: rgba(244, 114, 182, 0.16);
+  --rate-2: #c084fc;
+  --rate-2-soft: rgba(192, 132, 252, 0.16);
+  --rate-3: #a78bfa;
+  --rate-3-soft: rgba(167, 139, 250, 0.16);
+  --rate-4: #60a5fa;
+  --rate-4-soft: rgba(96, 165, 250, 0.16);
 }
 
 /* Light 1: Soft Sage (Airy Minimalist Sage + Emerald) */
@@ -98,6 +114,22 @@
   --stat-2-soft: rgba(5, 150, 105, 0.12);
   --stat-3: #d97706;
   --stat-3-soft: rgba(217, 119, 6, 0.12);
+  --rate-1: #ea580c;
+  --rate-1-soft: rgba(234, 88, 12, 0.12);
+  --rate-2: #d97706;
+  --rate-2-soft: rgba(217, 119, 6, 0.12);
+  --rate-3: #0d9488;
+  --rate-3-soft: rgba(13, 148, 136, 0.12);
+  --rate-4: #059669;
+  --rate-4-soft: rgba(5, 150, 105, 0.12);
+  --rate-1: #d97706;
+  --rate-1-soft: rgba(217, 119, 6, 0.12);
+  --rate-2: #65a30d;
+  --rate-2-soft: rgba(101, 163, 13, 0.12);
+  --rate-3: #10b981;
+  --rate-3-soft: rgba(16, 185, 129, 0.12);
+  --rate-4: #0d9488;
+  --rate-4-soft: rgba(13, 148, 136, 0.12);
 
   --color-white: #132019;
   --color-zinc-100: #1e2923;
@@ -129,6 +161,14 @@
   --stat-2-soft: rgba(22, 163, 74, 0.12);
   --stat-3: #d97706;
   --stat-3-soft: rgba(217, 119, 6, 0.12);
+  --rate-1: #ea580c;
+  --rate-1-soft: rgba(234, 88, 12, 0.12);
+  --rate-2: #d97706;
+  --rate-2-soft: rgba(217, 119, 6, 0.12);
+  --rate-3: #0d9488;
+  --rate-3-soft: rgba(13, 148, 136, 0.12);
+  --rate-4: #059669;
+  --rate-4-soft: rgba(5, 150, 105, 0.12);
 
   --color-white: #1c1917;
   --color-zinc-100: #292524;
@@ -160,6 +200,14 @@
   --stat-2-soft: rgba(124, 58, 237, 0.11);
   --stat-3: #e11d48;
   --stat-3-soft: rgba(225, 29, 72, 0.11);
+  --rate-1: #e11d48;
+  --rate-1-soft: rgba(225, 29, 72, 0.11);
+  --rate-2: #db2777;
+  --rate-2-soft: rgba(219, 39, 119, 0.11);
+  --rate-3: #c026d3;
+  --rate-3-soft: rgba(192, 38, 211, 0.11);
+  --rate-4: #7c3aed;
+  --rate-4-soft: rgba(124, 58, 237, 0.11);
 
   --color-white: #231720;
   --color-zinc-100: #352230;

@@ -24,40 +24,40 @@ const RATING_OPTIONS: {
   keyNum: string;
   label: string;
   interval: string;
-  dotClass: string;
-  hoverClass: string;
+  colorVar: string;
+  softVar: string;
 }[] = [
   {
     rating: 'unknown',
     keyNum: '1',
     label: 'اصلاً بلد نبودم',
     interval: 'همین جلسه',
-    dotClass: 'bg-rose-500',
-    hoverClass: 'hover:bg-rose-500/10 hover:border-rose-500/40',
+    colorVar: 'var(--rate-1)',
+    softVar: 'var(--rate-1-soft)',
   },
   {
     rating: 'hard',
     keyNum: '2',
     label: 'سخت بود',
     interval: '۱ روز دیگر',
-    dotClass: 'bg-amber-500',
-    hoverClass: 'hover:bg-amber-500/10 hover:border-amber-500/40',
+    colorVar: 'var(--rate-2)',
+    softVar: 'var(--rate-2-soft)',
   },
   {
     rating: 'medium',
     keyNum: '3',
     label: 'متوسط بود',
     interval: '۳ روز دیگر',
-    dotClass: 'bg-sky-500',
-    hoverClass: 'hover:bg-sky-500/10 hover:border-sky-500/40',
+    colorVar: 'var(--rate-3)',
+    softVar: 'var(--rate-3-soft)',
   },
   {
     rating: 'easy',
     keyNum: '4',
     label: 'خیلی راحت بود',
     interval: '۷+ روز دیگر',
-    dotClass: 'bg-emerald-500',
-    hoverClass: 'hover:bg-emerald-500/10 hover:border-emerald-500/40',
+    colorVar: 'var(--rate-4)',
+    softVar: 'var(--rate-4-soft)',
   },
 ];
 
@@ -487,7 +487,7 @@ export const VocabularyPlayer: React.FC<Props> = ({
             )}
 
             {step === 'rating' && (
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 font-persian" dir="rtl">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1 font-persian" dir="rtl">
                 {RATING_OPTIONS.map((opt, idx) => {
                   const isSelected = selectedRatingIdx === idx;
                   return (
@@ -496,23 +496,32 @@ export const VocabularyPlayer: React.FC<Props> = ({
                       type="button"
                       onClick={() => handleRate(opt.rating)}
                       onMouseEnter={() => setSelectedRatingIdx(idx)}
-                      className={`py-2.5 px-2.5 rounded-2xl bg-app-elevated/60 border text-app-main transition-all cursor-pointer active:scale-[0.98] flex flex-col items-center gap-0.5 ${
-                        opt.hoverClass
-                      } ${
-                        isSelected
-                          ? 'border-[var(--accent)] ring-2 ring-[var(--accent)]/35'
-                          : 'border-app'
+                      style={{
+                        borderColor: isSelected ? opt.colorVar : undefined,
+                        backgroundColor: isSelected ? opt.softVar : undefined,
+                      }}
+                      className={`py-2.5 px-3 rounded-2xl bg-app-elevated/60 border text-app-main transition-all cursor-pointer active:scale-[0.98] flex flex-col items-center gap-1 group ${
+                        isSelected ? 'shadow-sm' : 'border-app hover:bg-app-elevated'
                       }`}
                     >
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex items-center gap-2">
                         <span
-                          className={`w-5 h-5 rounded-full ${opt.dotClass} text-white font-mono text-[11px] font-bold flex items-center justify-center shrink-0`}
+                          style={{
+                            backgroundColor: opt.softVar,
+                            color: opt.colorVar,
+                          }}
+                          className="w-6 h-6 rounded-lg border border-current/25 font-sans text-xs font-bold tabular-nums leading-none inline-flex items-center justify-center shrink-0 transition-transform group-hover:scale-105"
                         >
                           {opt.keyNum}
                         </span>
                         <span className="font-semibold text-xs sm:text-sm">{opt.label}</span>
                       </div>
-                      <span className="text-[10px] text-app-muted">{opt.interval}</span>
+                      <span
+                        className="text-[10px] font-medium"
+                        style={{ color: isSelected ? opt.colorVar : 'var(--text-muted)' }}
+                      >
+                        {opt.interval}
+                      </span>
                     </button>
                   );
                 })}
