@@ -89,17 +89,21 @@ export const VocabDashboard: React.FC<Props> = ({ onSelectBook, onStartReview })
   });
 
   return (
-    <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-8">
+    <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-0 pb-6 md:py-10 space-y-6 md:space-y-8">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-app-main">
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 md:gap-4">
+        <div className="mobile-sticky-header">
+          <h1 className="text-xl sm:text-2xl md:text-3xl font-bold tracking-tight text-app-main truncate">
             4000 Essential English Words
           </h1>
-          <p className="text-sm text-app-muted font-persian mt-1" dir="rtl">
+          <p className="hidden md:block text-sm text-app-muted font-persian mt-1" dir="rtl">
             یادگیری، تایپ و مرور لغات ضروری انگلیسی با سیستم لایتنر
           </p>
         </div>
+
+        <p className="md:hidden text-xs text-app-muted font-persian" dir="rtl">
+          یادگیری، تایپ و مرور لغات ضروری انگلیسی با سیستم لایتنر
+        </p>
 
         <div className="flex items-center gap-3 self-start sm:self-auto">
           <button

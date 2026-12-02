@@ -194,10 +194,12 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   const avatarLetter = cloudAccount?.username ? cloudAccount.username[0].toUpperCase() : null;
 
   return (
-    <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 flex flex-col gap-6 pb-24">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-        <h1 className="text-2xl sm:text-3xl font-bold text-app-main">Profile & Settings</h1>
-        <p className="text-sm text-app-muted font-persian" dir="rtl">
+    <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-0 pb-24 md:py-10 flex flex-col gap-5 md:gap-6">
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
+        <h1 className="mobile-sticky-header text-xl sm:text-2xl md:text-3xl font-bold text-app-main">
+          Profile & Settings
+        </h1>
+        <p className="text-xs sm:text-sm text-app-muted font-persian" dir="rtl">
           حساب کاربری، آمار یادگیری ۴۰۰۰ لغت و تنظیمات ظاهر
         </p>
       </div>

@@ -191,8 +191,8 @@ const THEME_BAR_COLORS: Record<string, string> = {
         }}
       />
 
-      <div className="flex flex-col min-h-[100dvh] w-full bg-app-bg relative overflow-hidden font-sans selection:bg-cyan-500/30">
-        <div className="flex-1 flex flex-col relative z-10 overflow-y-auto overflow-x-hidden scroll-smooth">
+      <div className="flex flex-col min-h-[100dvh] w-full bg-app-bg relative overflow-x-clip font-sans selection:bg-cyan-500/30">
+        <div className="flex-1 flex flex-col relative z-10 overflow-x-clip scroll-smooth">
           <main className="flex-1 pb-24">
             {currentTab === 'practice' && (
               activeWords ? (
