@@ -365,7 +365,6 @@ export const VocabularyPlayer: React.FC<Props> = ({
                   </span>
                 )}
               </div>
-              {renderLexiconDetails()}
               {step === 'rating' && (
                 <span
                   className="inline-block mt-1 px-3 py-0.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent-text)] font-bold text-base font-persian"
@@ -374,6 +373,7 @@ export const VocabularyPlayer: React.FC<Props> = ({
                   {WORD_TRANSLATIONS_FA[word.word] ?? word.word}
                 </span>
               )}
+              {renderLexiconDetails()}
             </div>
             <div className="flex flex-col items-center gap-1 shrink-0">
               <button
