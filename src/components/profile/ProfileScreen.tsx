@@ -583,6 +583,24 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             )}
           </div>
 
+          <div
+            className="grid grid-cols-2 gap-2.5 p-3 rounded-xl bg-app-elevated/55 border border-app font-persian"
+            dir="rtl"
+          >
+            <div className="flex flex-col gap-0.5">
+              <span className="text-[11px] text-app-muted">لغات ذخیره‌شده</span>
+              <span className="text-xs sm:text-sm font-bold text-app-main font-mono">
+                {vocabData.studied} <span className="text-[11px] font-normal font-persian">کلمه</span>
+              </span>
+            </div>
+            <div className="flex flex-col gap-0.5 border-r border-app pr-3">
+              <span className="text-[11px] text-app-muted">وضعیت همگام‌سازی</span>
+              <span className="text-xs sm:text-sm font-bold text-[var(--accent-text)]">
+                {cloudAccount ? 'ابری + مرورگر' : 'محلی (مرورگر)'}
+              </span>
+            </div>
+          </div>
+
           <div className="grid grid-cols-3 gap-2.5">
             <button
               onClick={handleExportData}
@@ -623,7 +641,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             <h2 className="text-base sm:text-lg font-bold text-app-main">حمایت از سازنده</h2>
           </div>
           <p className="text-xs sm:text-sm text-app-muted leading-relaxed">
-            اگر این اپلیکیشن برایتان مفید بوده، با دنبال کردن کانال تلگرام و گیت‌هاب از توسعه آن حمایت کنید.
+            اگه این برنامه برات مفید بوده خوشحال میشم ازم حمایت کنی
           </p>
         </div>
 
