@@ -30,7 +30,7 @@ export const POS_LABELS: Record<PartOfSpeechCode, string> = {
 const bookCache = new Map<number, Record<string, WordLexiconEntry>>();
 const inflightRequests = new Map<number, Promise<Record<string, WordLexiconEntry>>>();
 
-function getBookNumberFromWordId(wordId: string): number | null {
+export function getBookNumberFromWordId(wordId: string): number | null {
   const match = /^eew-b([1-6])-/.exec(wordId);
   if (!match) return null;
   return Number(match[1]);
@@ -81,5 +81,14 @@ export const wordLexiconService = {
     const bookNum = getBookNumberFromWordId(wordId);
     if (!bookNum) return null;
     return bookCache.get(bookNum)?.[wordId] ?? null;
+  },
+
+  async loadBooksForWordIds(wordIds: string[]): Promise<void> {
+    const bookNums = new Set<number>();
+    for (const id of wordIds) {
+      const b = getBookNumberFromWordId(id);
+      if (b !== null) bookNums.add(b);
+    }
+    await Promise.all(Array.from(bookNums).map((b) => this.loadBook(b)));
   },
 };

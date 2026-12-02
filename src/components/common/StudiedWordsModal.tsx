@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Book, Cloud, Play, Search, Target, Volume2, X } from 'lucide-react';
 import { vocabProgressService, MASTERED_BOX } from '../../services/vocabProgressService';
 import { VocabularyMediaService } from '../../services/vocabularyMediaService';
+import { wordLexiconService, getPosLabel } from '../../services/wordLexiconService';
 import {
   book1Vocab,
   book2Vocab,
@@ -56,6 +57,7 @@ export const StudiedWordsModal: React.FC<Props> = ({
   onStartReview,
 }) => {
   const [search, setSearch] = useState('');
+  const [, setLexiconTick] = useState(0);
 
   useEffect(() => {
     if (isOpen) setSearch('');
@@ -100,6 +102,19 @@ export const StudiedWordsModal: React.FC<Props> = ({
       (item) => item.word.word.toLowerCase().includes(q) || item.fa.includes(q)
     );
   }, [studiedWordsList, search]);
+
+  useEffect(() => {
+    if (!isOpen || studiedWordsList.length === 0) return;
+    let active = true;
+    wordLexiconService
+      .loadBooksForWordIds(studiedWordsList.map((item) => item.word.id))
+      .then(() => {
+        if (active) setLexiconTick((t) => t + 1);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isOpen, studiedWordsList]);
 
   if (!isOpen) return null;
 
@@ -155,7 +170,9 @@ export const StudiedWordsModal: React.FC<Props> = ({
               {search.trim() ? 'لغتی با این جستجو یافت نشد.' : meta.emptyText}
             </div>
           ) : (
-            filteredWords.map(({ word, progress, fa }) => (
+            filteredWords.map(({ word, progress, fa }) => {
+              const posLabel = getPosLabel(wordLexiconService.getCachedLexiconForWord(word.id)?.pos);
+              return (
               <div
                 key={word.id}
                 className="p-3 rounded-2xl bg-app-elevated/60 border border-app flex items-center justify-between gap-3"
@@ -173,7 +190,7 @@ export const StudiedWordsModal: React.FC<Props> = ({
                     <Volume2 className="w-4 h-4" />
                   </button>
                   <div className="min-w-0">
-                    <div className="flex items-baseline gap-2">
+                    <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                       <span className="font-bold text-sm sm:text-base text-app-main truncate">
                         {word.word}
                       </span>
@@ -183,6 +200,19 @@ export const StudiedWordsModal: React.FC<Props> = ({
                       >
                         /{word.ipa}/
                       </span>
+                      {posLabel && (
+                        <span
+                          className="px-1.5 py-0.5 rounded-md border text-[11px] font-medium leading-tight font-persian shrink-0"
+                          style={{
+                            backgroundColor: 'var(--accent-soft)',
+                            color: 'var(--accent-text)',
+                            borderColor: 'color-mix(in srgb, var(--accent) 35%, transparent)',
+                          }}
+                          dir="rtl"
+                        >
+                          {posLabel}
+                        </span>
+                      )}
                     </div>
                     <p className="text-xs sm:text-sm text-[var(--accent-text)] font-persian truncate" dir="rtl">
                       {fa}
@@ -200,7 +230,8 @@ export const StudiedWordsModal: React.FC<Props> = ({
                   {progress.box >= MASTERED_BOX ? 'Mastered' : `Box ${progress.box}`}
                 </span>
               </div>
-            ))
+              );
+            })
           )}
         </div>
 

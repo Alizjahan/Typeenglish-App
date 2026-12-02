@@ -85,7 +85,7 @@ export const VocabularyPlayer: React.FC<Props> = ({
   const [selectedRatingIdx, setSelectedRatingIdx] = useState<number>(0);
   const [typingStats, setTypingStats] = useState<{ accuracy: number; wpm: number } | null>(null);
   const [imageError, setImageError] = useState(false);
-  const [lexicon, setLexicon] = useState<WordLexiconEntry | null>(null);
+  const [, setLexiconTick] = useState(0);
 
   useEffect(() => {
     setSessionWords(words);
@@ -100,16 +100,7 @@ export const VocabularyPlayer: React.FC<Props> = ({
     setTypingStats(null);
     setImageError(false);
 
-    if (!word) {
-      setLexicon(null);
-      return;
-    }
-
-    let cancelled = false;
-    setLexicon(wordLexiconService.getCachedLexiconForWord(word.id));
-    wordLexiconService.getLexiconForWord(word.id).then((entry) => {
-      if (!cancelled) setLexicon(entry);
-    });
+    if (!word) return;
 
     // Preload current example + next 3 words (images & audio) into RAM for instant playback
     VocabularyMediaService.preload(word.image, word.audio, word.exampleAudio);
@@ -123,10 +114,21 @@ export const VocabularyPlayer: React.FC<Props> = ({
     VocabularyMediaService.playWord(word.audio, word.word);
 
     return () => {
-      cancelled = true;
       VocabularyMediaService.stop();
     };
   }, [currentIndex, word]);
+
+  useEffect(() => {
+    if (!word) return;
+    if (wordLexiconService.getCachedLexiconForWord(word.id)) return;
+    let active = true;
+    wordLexiconService.getLexiconForWord(word.id).then(() => {
+      if (active) setLexiconTick((t) => t + 1);
+    });
+    return () => {
+      active = false;
+    };
+  }, [word?.id]);
 
   useEffect(() => {
     if (step === 'reveal') {
@@ -206,6 +208,7 @@ export const VocabularyPlayer: React.FC<Props> = ({
     );
   }
 
+  const lexicon = word ? wordLexiconService.getCachedLexiconForWord(word.id) : null;
   const posLabel = getPosLabel(lexicon?.pos);
   const synList = lexicon?.syn?.slice(0, 3) ?? [];
   const antList = lexicon?.ant?.slice(0, 2) ?? [];
@@ -215,11 +218,25 @@ export const VocabularyPlayer: React.FC<Props> = ({
     return (
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px] leading-tight mt-1">
         {synList.length > 0 && (
-          <span className="inline-flex items-center gap-1" dir="rtl">
-            <span className="text-app-muted font-persian">مترادف:</span>
+          <span
+            className="inline-flex items-center gap-1.5"
+            dir="rtl"
+            style={{ unicodeBidi: 'isolate' }}
+          >
+            <span
+              className="text-app-muted font-persian"
+              dir="rtl"
+              style={{ unicodeBidi: 'isolate' }}
+            >
+              مترادف:
+            </span>
             <span
               className="px-1.5 py-0.5 rounded-md font-medium opacity-90"
-              style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
+              style={{
+                backgroundColor: 'var(--accent-soft)',
+                color: 'var(--accent-text)',
+                unicodeBidi: 'isolate',
+              }}
               dir="ltr"
             >
               {synList.join(' · ')}
@@ -227,11 +244,25 @@ export const VocabularyPlayer: React.FC<Props> = ({
           </span>
         )}
         {antList.length > 0 && (
-          <span className="inline-flex items-center gap-1" dir="rtl">
-            <span className="text-app-muted font-persian">متضاد:</span>
+          <span
+            className="inline-flex items-center gap-1.5"
+            dir="rtl"
+            style={{ unicodeBidi: 'isolate' }}
+          >
+            <span
+              className="text-app-muted font-persian"
+              dir="rtl"
+              style={{ unicodeBidi: 'isolate' }}
+            >
+              متضاد:
+            </span>
             <span
               className="px-1.5 py-0.5 rounded-md font-medium opacity-90"
-              style={{ backgroundColor: 'var(--rate-1-soft)', color: 'var(--rate-1)' }}
+              style={{
+                backgroundColor: 'var(--rate-1-soft)',
+                color: 'var(--rate-1)',
+                unicodeBidi: 'isolate',
+              }}
               dir="ltr"
             >
               {antList.join(' · ')}
@@ -322,7 +353,12 @@ export const VocabularyPlayer: React.FC<Props> = ({
                 </span>
                 {posLabel && (
                   <span
-                    className="px-1.5 py-0.5 rounded-md bg-app-elevated/80 border border-app text-app-muted text-[11.5px] leading-tight font-persian"
+                    className="px-2 py-0.5 rounded-md border text-[11.5px] font-medium leading-tight font-persian"
+                    style={{
+                      backgroundColor: 'var(--accent-soft)',
+                      color: 'var(--accent-text)',
+                      borderColor: 'color-mix(in srgb, var(--accent) 35%, transparent)',
+                    }}
                     dir="rtl"
                   >
                     {posLabel}
@@ -413,7 +449,12 @@ export const VocabularyPlayer: React.FC<Props> = ({
                   </span>
                   {posLabel && (
                     <span
-                      className="px-2 py-0.5 rounded-md bg-app-elevated/80 border border-app text-app-muted text-xs leading-tight font-persian"
+                      className="px-2 py-0.5 rounded-md border text-xs font-medium leading-tight font-persian"
+                      style={{
+                        backgroundColor: 'var(--accent-soft)',
+                        color: 'var(--accent-text)',
+                        borderColor: 'color-mix(in srgb, var(--accent) 35%, transparent)',
+                      }}
                       dir="rtl"
                     >
                       {posLabel}
