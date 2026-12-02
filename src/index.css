@@ -230,20 +230,24 @@ body {
 
 @media (max-width: 767px) {
   .mobile-sticky-header {
-    position: sticky;
+    position: fixed;
     top: 0;
+    left: 0;
+    right: 0;
     z-index: 30;
-    background-color: color-mix(in srgb, var(--bg-main) 84%, transparent);
+    background-color: color-mix(in srgb, var(--bg-main) 86%, transparent);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--border-subtle);
     box-shadow: 0 4px 14px -6px rgba(0, 0, 0, 0.12);
     padding-top: calc(0.75rem + env(safe-area-inset-top, 0px));
     padding-bottom: 0.75rem;
-    margin-left: -1rem;
-    margin-right: -1rem;
     padding-left: 1rem;
     padding-right: 1rem;
+  }
+
+  .mobile-sticky-page {
+    padding-top: calc(4.25rem + env(safe-area-inset-top, 0px));
   }
 }
 

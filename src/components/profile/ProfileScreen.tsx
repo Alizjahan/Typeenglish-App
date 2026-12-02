@@ -194,7 +194,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   const avatarLetter = cloudAccount?.username ? cloudAccount.username[0].toUpperCase() : null;
 
   return (
-    <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-0 pb-24 md:py-10 flex flex-col gap-5 md:gap-6">
+    <div className="mobile-sticky-page w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-24 md:py-10 flex flex-col gap-5 md:gap-6">
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
         <h1 className="mobile-sticky-header text-xl sm:text-2xl md:text-3xl font-bold text-app-main">
           Profile & Settings
