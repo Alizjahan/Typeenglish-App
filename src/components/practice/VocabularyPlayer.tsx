@@ -10,6 +10,11 @@ import {
   formatIntervalLabelFa,
 } from '../../services/vocabProgressService';
 import { VocabularyMediaService } from '../../services/vocabularyMediaService';
+import {
+  wordLexiconService,
+  WordLexiconEntry,
+  getPosLabel,
+} from '../../services/wordLexiconService';
 import { sfxEngine } from '../../utils/audioService';
 
 interface Props {
@@ -80,6 +85,7 @@ export const VocabularyPlayer: React.FC<Props> = ({
   const [selectedRatingIdx, setSelectedRatingIdx] = useState<number>(0);
   const [typingStats, setTypingStats] = useState<{ accuracy: number; wpm: number } | null>(null);
   const [imageError, setImageError] = useState(false);
+  const [lexicon, setLexicon] = useState<WordLexiconEntry | null>(null);
 
   useEffect(() => {
     setSessionWords(words);
@@ -94,7 +100,16 @@ export const VocabularyPlayer: React.FC<Props> = ({
     setTypingStats(null);
     setImageError(false);
 
-    if (!word) return;
+    if (!word) {
+      setLexicon(null);
+      return;
+    }
+
+    let cancelled = false;
+    setLexicon(wordLexiconService.getCachedLexiconForWord(word.id));
+    wordLexiconService.getLexiconForWord(word.id).then((entry) => {
+      if (!cancelled) setLexicon(entry);
+    });
 
     // Preload current example + next 3 words (images & audio) into RAM for instant playback
     VocabularyMediaService.preload(word.image, word.audio, word.exampleAudio);
@@ -108,6 +123,7 @@ export const VocabularyPlayer: React.FC<Props> = ({
     VocabularyMediaService.playWord(word.audio, word.word);
 
     return () => {
+      cancelled = true;
       VocabularyMediaService.stop();
     };
   }, [currentIndex, word]);
@@ -190,6 +206,42 @@ export const VocabularyPlayer: React.FC<Props> = ({
     );
   }
 
+  const posLabel = getPosLabel(lexicon?.pos);
+  const synList = lexicon?.syn?.slice(0, 3) ?? [];
+  const antList = lexicon?.ant?.slice(0, 2) ?? [];
+
+  const renderLexiconDetails = () => {
+    if (synList.length === 0 && antList.length === 0) return null;
+    return (
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px] leading-tight mt-1">
+        {synList.length > 0 && (
+          <span className="inline-flex items-center gap-1" dir="rtl">
+            <span className="text-app-muted font-persian">مترادف:</span>
+            <span
+              className="px-1.5 py-0.5 rounded-md font-medium opacity-90"
+              style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
+              dir="ltr"
+            >
+              {synList.join(' · ')}
+            </span>
+          </span>
+        )}
+        {antList.length > 0 && (
+          <span className="inline-flex items-center gap-1" dir="rtl">
+            <span className="text-app-muted font-persian">متضاد:</span>
+            <span
+              className="px-1.5 py-0.5 rounded-md font-medium opacity-90"
+              style={{ backgroundColor: 'var(--rate-1-soft)', color: 'var(--rate-1)' }}
+              dir="ltr"
+            >
+              {antList.join(' · ')}
+            </span>
+          </span>
+        )}
+      </div>
+    );
+  };
+
   return (
     <div className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-4 flex flex-col gap-3">
       {/* Top Navigation Bar */}
@@ -268,7 +320,16 @@ export const VocabularyPlayer: React.FC<Props> = ({
                 >
                   /{word.ipa}/
                 </span>
+                {posLabel && (
+                  <span
+                    className="px-1.5 py-0.5 rounded-md bg-app-elevated/80 border border-app text-app-muted text-[11.5px] leading-tight font-persian"
+                    dir="rtl"
+                  >
+                    {posLabel}
+                  </span>
+                )}
               </div>
+              {renderLexiconDetails()}
               {step === 'rating' && (
                 <span
                   className="inline-block mt-1 px-3 py-0.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent-text)] font-bold text-base font-persian"
@@ -339,24 +400,35 @@ export const VocabularyPlayer: React.FC<Props> = ({
           <div className="bg-app-card rounded-2xl border border-app p-4 sm:p-5 shadow-sm flex flex-col gap-3">
             {/* Desktop-only Word Header (to the right of image) */}
             <div className="hidden md:flex items-center justify-between gap-3">
-              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <h2 className="text-3xl font-bold text-app-main tracking-tight">
-                  {word.word}
-                </h2>
-                <span
-                  className="text-[var(--accent-text)] text-base tracking-normal"
-                  style={{ fontFamily: "'Noto Sans', system-ui, -apple-system, sans-serif" }}
-                >
-                  /{word.ipa}/
-                </span>
-                {step === 'rating' && (
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                  <h2 className="text-3xl font-bold text-app-main tracking-tight">
+                    {word.word}
+                  </h2>
                   <span
-                    className="px-3 py-0.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent-text)] font-bold text-lg font-persian"
-                    dir="rtl"
+                    className="text-[var(--accent-text)] text-base tracking-normal"
+                    style={{ fontFamily: "'Noto Sans', system-ui, -apple-system, sans-serif" }}
                   >
-                    {WORD_TRANSLATIONS_FA[word.word] ?? word.word}
+                    /{word.ipa}/
                   </span>
-                )}
+                  {posLabel && (
+                    <span
+                      className="px-2 py-0.5 rounded-md bg-app-elevated/80 border border-app text-app-muted text-xs leading-tight font-persian"
+                      dir="rtl"
+                    >
+                      {posLabel}
+                    </span>
+                  )}
+                  {step === 'rating' && (
+                    <span
+                      className="px-3 py-0.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent-text)] font-bold text-lg font-persian"
+                      dir="rtl"
+                    >
+                      {WORD_TRANSLATIONS_FA[word.word] ?? word.word}
+                    </span>
+                  )}
+                </div>
+                {renderLexiconDetails()}
               </div>
               <div className="flex items-center gap-2 shrink-0">
                 {onChangeTtsRate && (
