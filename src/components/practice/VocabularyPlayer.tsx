@@ -3,7 +3,12 @@ import { Volume2, ArrowLeft, Image as ImageIcon, ChevronLeft, ChevronRight, Ligh
 import { EEWWord } from '../../data/vocabulary/eew_books';
 import { WORD_TRANSLATIONS_FA } from '../../data/vocabulary/word_translations_fa';
 import { TypingEngine } from '../typing/TypingEngine';
-import { vocabProgressService, Rating } from '../../services/vocabProgressService';
+import {
+  vocabProgressService,
+  Rating,
+  getNextBoxAndDays,
+  formatIntervalLabelFa,
+} from '../../services/vocabProgressService';
 import { VocabularyMediaService } from '../../services/vocabularyMediaService';
 import { sfxEngine } from '../../utils/audioService';
 
@@ -486,10 +491,14 @@ export const VocabularyPlayer: React.FC<Props> = ({
               </div>
             )}
 
-            {step === 'rating' && (
+            {step === 'rating' && (() => {
+              const currentWordBox = vocabProgressService.getProgress(word.id)?.box ?? 0;
+              return (
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1 font-persian" dir="rtl">
                 {RATING_OPTIONS.map((opt, idx) => {
                   const isSelected = selectedRatingIdx === idx;
+                  const { days } = getNextBoxAndDays(currentWordBox, opt.rating);
+                  const dynamicInterval = formatIntervalLabelFa(days);
                   return (
                     <button
                       key={opt.rating}
@@ -520,13 +529,14 @@ export const VocabularyPlayer: React.FC<Props> = ({
                         className="text-[10px] font-medium"
                         style={{ color: isSelected ? opt.colorVar : 'var(--text-muted)' }}
                       >
-                        {opt.interval}
+                        {dynamicInterval}
                       </span>
                     </button>
                   );
                 })}
               </div>
-            )}
+              );
+            })()}
           </div>
         </div>
       </div>

@@ -1,7 +1,7 @@
 import React, { useState, useRef, useMemo, useEffect } from 'react';
 import { User, UserProgress } from '../../types';
 import { storageService } from '../../services/storageService';
-import { vocabProgressService } from '../../services/vocabProgressService';
+import { vocabProgressService, MASTERED_BOX } from '../../services/vocabProgressService';
 import { cloudSyncService, CloudAccountInfo } from '../../services/cloudSyncService';
 import { StudiedWordsModal, WordListMode } from '../common/StudiedWordsModal';
 import {
@@ -89,7 +89,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
     const now = Date.now();
     for (const p of Object.values(all)) {
       if (p.box > 0) studied++;
-      if (p.box >= 5) mastered++;
+      if (p.box >= MASTERED_BOX) mastered++;
       if (p.box > 0 && p.nextReviewAt <= now) due++;
     }
     return { studied, mastered, due };
@@ -332,6 +332,26 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                 );
               })}
             </div>
+          </div>
+
+          <div className="flex items-center justify-between pt-2 border-t border-app">
+            <span className="text-xs text-app-muted font-persian">ساعت شروع روز مرور</span>
+            <select
+              value={user.settings.reviewRolloverHour ?? 4}
+              onChange={(e) =>
+                onUpdateUser({
+                  settings: { ...user.settings, reviewRolloverHour: Number(e.target.value) },
+                })
+              }
+              className="px-2.5 py-1 rounded-lg bg-app-elevated border border-app text-app-main font-mono text-[11px] font-semibold outline-none focus:border-[var(--accent)] cursor-pointer"
+              aria-label="ساعت شروع روز مرور"
+            >
+              {Array.from({ length: 24 }, (_, h) => (
+                <option key={h} value={h}>
+                  {String(h).padStart(2, '0')}:00
+                </option>
+              ))}
+            </select>
           </div>
         </div>
       </div>

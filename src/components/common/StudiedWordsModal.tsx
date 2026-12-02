@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Book, Cloud, Play, Search, Target, Volume2, X } from 'lucide-react';
-import { vocabProgressService } from '../../services/vocabProgressService';
+import { vocabProgressService, MASTERED_BOX } from '../../services/vocabProgressService';
 import { VocabularyMediaService } from '../../services/vocabularyMediaService';
 import {
   book1Vocab,
@@ -35,7 +35,7 @@ const MODE_META: Record<
   },
   mastered: {
     title: 'لغات تسلط کامل',
-    emptyText: 'هنوز لغتی به سطح تسلط کامل (جعبه ۵) نرسیده است.',
+    emptyText: 'هنوز لغتی به سطح تسلط کامل (جعبه ۶) نرسیده است.',
     icon: Target,
     colorVar: 'var(--stat-2)',
     softVar: 'var(--stat-2-soft)',
@@ -77,7 +77,7 @@ export const StudiedWordsModal: React.FC<Props> = ({
     return Object.values(all)
       .filter((p) => {
         if (!wordMap.has(p.wordId)) return false;
-        if (mode === 'mastered') return p.box >= 5;
+        if (mode === 'mastered') return p.box >= MASTERED_BOX;
         if (mode === 'due') return p.box > 0 && p.nextReviewAt <= now;
         return p.box > 0;
       })
@@ -192,12 +192,12 @@ export const StudiedWordsModal: React.FC<Props> = ({
 
                 <span
                   className={`text-[11px] font-mono font-semibold px-2.5 py-1 rounded-full shrink-0 ${
-                    progress.box >= 5
+                    progress.box >= MASTERED_BOX
                       ? 'bg-emerald-500/15 text-emerald-500'
                       : 'bg-app-card text-app-muted border border-app'
                   }`}
                 >
-                  {progress.box >= 5 ? 'Mastered' : `Box ${progress.box}`}
+                  {progress.box >= MASTERED_BOX ? 'Mastered' : `Box ${progress.box}`}
                 </span>
               </div>
             ))

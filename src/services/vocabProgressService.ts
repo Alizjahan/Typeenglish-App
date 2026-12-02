@@ -1,6 +1,6 @@
 export interface VocabProgress {
   wordId: string;
-  box: number; // 1=Hard/Unknown, 2=Medium, 3=Easy, 4=2w, 5+=Mastered
+  box: number; // 0=New, 1=1d, 2=3d, 3=7d, 4=14d, 5=30d, 6=60d (Mastered), 7+=120d
   lastSeenAt: number;
   nextReviewAt: number;
   timesSeen: number;
@@ -9,8 +9,76 @@ export interface VocabProgress {
 
 export type Rating = 'unknown' | 'hard' | 'medium' | 'easy';
 
+export const MASTERED_BOX = 6;
+
+export const BOX_INTERVALS_DAYS: Record<number, number> = {
+  1: 1,
+  2: 3,
+  3: 7,
+  4: 14,
+  5: 30,
+  6: 60,
+};
+
 const STORAGE_KEY = 'te_vocab_progress';
-const DAY_MS = 24 * 60 * 60 * 1000;
+const USER_STORAGE_KEY = 'type_english_user';
+
+export function getNextBoxAndDays(currentBox: number, rating: Rating): { nextBox: number; days: number } {
+  if (rating === 'unknown') {
+    return { nextBox: 1, days: 0 };
+  }
+  if (rating === 'hard') {
+    const nextBox = currentBox <= 1 ? 1 : Math.max(1, currentBox - 1);
+    return { nextBox, days: BOX_INTERVALS_DAYS[nextBox] ?? 120 };
+  }
+  if (rating === 'medium') {
+    const nextBox = Math.min(Math.max(1, currentBox) + 1, 6);
+    return { nextBox, days: BOX_INTERVALS_DAYS[nextBox] ?? 60 };
+  }
+  // 'easy'
+  const nextBox = currentBox === 0 ? 3 : Math.min(currentBox + 2, 7);
+  return { nextBox, days: BOX_INTERVALS_DAYS[nextBox] ?? 120 };
+}
+
+export function calculateNextReviewTimestamp(
+  days: number,
+  rolloverHour: number = 4,
+  nowMs: number = Date.now()
+): number {
+  if (days === 0) return nowMs;
+  const safeHour = Math.min(23, Math.max(0, Math.floor(rolloverHour)));
+  const base = new Date(nowMs);
+  const target = new Date(base.getFullYear(), base.getMonth(), base.getDate(), safeHour, 0, 0, 0);
+  if (base.getHours() < safeHour) {
+    target.setDate(target.getDate() - 1);
+  }
+  target.setDate(target.getDate() + days);
+  return target.getTime();
+}
+
+export function formatIntervalLabelFa(days: number): string {
+  if (days === 0) return 'همین جلسه';
+  if (days === 1) return '۱ روز دیگر';
+  if (days === 3) return '۳ روز دیگر';
+  if (days === 7) return '۷ روز دیگر';
+  if (days === 14) return '۱۴ روز دیگر';
+  if (days === 30) return '۱ ماه دیگر';
+  if (days === 60) return '۲ ماه دیگر';
+  if (days >= 120) return '۴ ماه دیگر';
+  return `${days} روز دیگر`;
+}
+
+function getStoredRolloverHour(): number {
+  try {
+    const raw = localStorage.getItem(USER_STORAGE_KEY);
+    if (!raw) return 4;
+    const parsed = JSON.parse(raw);
+    const hour = parsed?.settings?.reviewRolloverHour;
+    return typeof hour === 'number' && hour >= 0 && hour <= 23 ? hour : 4;
+  } catch {
+    return 4;
+  }
+}
 
 export const vocabProgressService = {
   getAllProgress(): Record<string, VocabProgress> {
@@ -32,7 +100,7 @@ export const vocabProgressService = {
     return all[wordId] || null;
   },
 
-  rateWord(wordId: string, rating: Rating, accuracy: number) {
+  rateWord(wordId: string, rating: Rating, accuracy: number, rolloverHour?: number) {
     const all = this.getAllProgress();
     const now = Date.now();
     const current: VocabProgress = all[wordId] ?? {
@@ -50,28 +118,10 @@ export const vocabProgressService = {
     }
     current.lastSeenAt = now;
 
-    if (rating === 'unknown') {
-      // Reset to Box 1 and mark immediately due so it stays in the Leitner queue
-      current.box = 1;
-      current.nextReviewAt = now;
-    } else if (rating === 'hard') {
-      current.box = 1;
-      current.nextReviewAt = now + 1 * DAY_MS;
-    } else if (rating === 'medium') {
-      current.box = Math.min(Math.max(2, current.box), 3);
-      current.nextReviewAt = now + 3 * DAY_MS;
-    } else if (rating === 'easy') {
-      current.box = Math.max(3, current.box + 1);
-      // Box 3: 7d, Box 4: 14d, Box 5: 30d, Box 6: 60d, Box 7+: 120d
-      const daysByBox: Record<number, number> = {
-        3: 7,
-        4: 14,
-        5: 30,
-        6: 60,
-      };
-      const days = daysByBox[current.box] ?? 120;
-      current.nextReviewAt = now + days * DAY_MS;
-    }
+    const { nextBox, days } = getNextBoxAndDays(current.box, rating);
+    const effectiveRolloverHour = rolloverHour ?? getStoredRolloverHour();
+    current.box = nextBox;
+    current.nextReviewAt = calculateNextReviewTimestamp(days, effectiveRolloverHour, now);
 
     all[wordId] = current;
     this.saveProgress(all);

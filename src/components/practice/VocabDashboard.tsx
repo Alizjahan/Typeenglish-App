@@ -10,7 +10,27 @@ import {
   book6Vocab,
   EEWWord,
 } from '../../data/vocabulary/eew_books';
-import { vocabProgressService } from '../../services/vocabProgressService';
+import { vocabProgressService, MASTERED_BOX } from '../../services/vocabProgressService';
+
+function formatNextReviewHint(nextReviewAt: number, now: number): string {
+  const diffMs = Math.max(0, nextReviewAt - now);
+  const diffHours = Math.ceil(diffMs / (60 * 60 * 1000));
+  const nowDate = new Date(now);
+  const targetDate = new Date(nextReviewAt);
+  const hh = String(targetDate.getHours()).padStart(2, '0');
+
+  if (diffHours <= 6) {
+    return `مرور بعدی: ${Math.max(1, diffHours)} ساعت دیگر`;
+  }
+
+  const startOfToday = new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate()).getTime();
+  const startOfTarget = new Date(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate()).getTime();
+  const dayDiff = Math.round((startOfTarget - startOfToday) / (24 * 60 * 60 * 1000));
+
+  if (dayDiff === 0) return `مرور بعدی: امروز ساعت ${hh}:00`;
+  if (dayDiff === 1) return `مرور بعدی: فردا ساعت ${hh}:00`;
+  return `مرور بعدی: ${dayDiff} روز دیگر`;
+}
 
 interface Props {
   onSelectBook: (bookId: number) => void;
@@ -34,15 +54,18 @@ export const VocabDashboard: React.FC<Props> = ({ onSelectBook, onStartReview })
   const reviewWords: EEWWord[] = [];
   let totalStudied = 0;
   let totalMastered = 0;
+  let nearestFutureReviewAt: number | null = null;
 
   books.forEach((book) => {
     book.vocab.forEach((w) => {
       const p = allProgress[w.id];
       if (p && p.box > 0) {
         totalStudied++;
-        if (p.box >= 5) totalMastered++;
+        if (p.box >= MASTERED_BOX) totalMastered++;
         if (p.nextReviewAt <= now) {
           reviewWords.push(w);
+        } else if (nearestFutureReviewAt === null || p.nextReviewAt < nearestFutureReviewAt) {
+          nearestFutureReviewAt = p.nextReviewAt;
         }
       }
     });
@@ -110,7 +133,9 @@ export const VocabDashboard: React.FC<Props> = ({ onSelectBook, onStartReview })
             <p className="text-xs sm:text-sm text-app-muted mt-0.5">
               {reviewWords.length > 0
                 ? `${reviewWords.length} لغت به زمان مرور رسیده‌اند`
-                : 'در حال حاضر هیچ لغتی برای مرور وجود ندارد'}
+                : nearestFutureReviewAt !== null
+                  ? `در حال حاضر لغتی برای مرور نیست • ${formatNextReviewHint(nearestFutureReviewAt, now)}`
+                  : 'در حال حاضر هیچ لغتی برای مرور وجود ندارد'}
             </p>
           </div>
         </div>
@@ -148,7 +173,7 @@ export const VocabDashboard: React.FC<Props> = ({ onSelectBook, onStartReview })
               const p = allProgress[w.id];
               if (p && p.box > 0) {
                 studied++;
-                if (p.box >= 5) mastered++;
+                if (p.box >= MASTERED_BOX) mastered++;
                 if (p.nextReviewAt <= now) due++;
               }
             });

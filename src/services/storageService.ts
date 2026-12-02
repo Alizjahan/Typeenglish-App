@@ -29,6 +29,7 @@ const defaultUser: User = {
   settings: {
     soundEnabled: true,
     ttsRate: 1,
+    reviewRolloverHour: 4,
     showPersianDefault: true,
     persianAlwaysAvailable: true,
     typingSound: true,

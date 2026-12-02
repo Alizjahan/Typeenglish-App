@@ -133,6 +133,7 @@ export interface Level {
 export interface UserSettings {
   soundEnabled: boolean;
   ttsRate: number; // 0.75 | 1.0 | 1.25
+  reviewRolloverHour?: number; // 0..23, default 4 (04:00 AM)
   showPersianDefault: boolean;
   persianAlwaysAvailable: boolean;
   typingSound: boolean;
