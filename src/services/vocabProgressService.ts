@@ -93,6 +93,9 @@ export const vocabProgressService = {
 
   saveProgress(data: Record<string, VocabProgress>) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new Event('vocab-progress-updated'));
+    }
   },
 
   getProgress(wordId: string): VocabProgress | null {

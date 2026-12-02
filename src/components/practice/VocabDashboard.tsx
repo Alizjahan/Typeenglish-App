@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { BookOpen, CalendarCheck, Play, Sparkles, Target } from 'lucide-react';
 import { StudiedWordsModal, WordListMode } from '../common/StudiedWordsModal';
 import {
@@ -48,6 +48,14 @@ const books = [
 
 export const VocabDashboard: React.FC<Props> = ({ onSelectBook, onStartReview }) => {
   const [wordListMode, setWordListMode] = useState<WordListMode | null>(null);
+  const [, setProgressVersion] = useState(0);
+
+  useEffect(() => {
+    const onUpdated = () => setProgressVersion((v) => v + 1);
+    window.addEventListener('vocab-progress-updated', onUpdated);
+    return () => window.removeEventListener('vocab-progress-updated', onUpdated);
+  }, []);
+
   const allProgress = vocabProgressService.getAllProgress();
   const now = Date.now();
 
