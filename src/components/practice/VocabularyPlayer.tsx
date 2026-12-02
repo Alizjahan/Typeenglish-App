@@ -233,8 +233,8 @@ export const VocabularyPlayer: React.FC<Props> = ({
             <span
               className="px-1.5 py-0.5 rounded-md font-medium opacity-90"
               style={{
-                backgroundColor: 'var(--accent-soft)',
-                color: 'var(--accent-text)',
+                backgroundColor: 'var(--stat-2-soft)',
+                color: 'var(--stat-2)',
                 unicodeBidi: 'isolate',
               }}
               dir="ltr"
@@ -259,8 +259,8 @@ export const VocabularyPlayer: React.FC<Props> = ({
             <span
               className="px-1.5 py-0.5 rounded-md font-medium opacity-90"
               style={{
-                backgroundColor: 'var(--rate-1-soft)',
-                color: 'var(--rate-1)',
+                backgroundColor: 'var(--stat-3-soft)',
+                color: 'var(--stat-3)',
                 unicodeBidi: 'isolate',
               }}
               dir="ltr"
