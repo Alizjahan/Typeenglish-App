@@ -23,6 +23,8 @@ import {
   KeyRound,
   ChevronLeft,
   HelpCircle,
+  Heart,
+  ArrowUpRight,
 } from 'lucide-react';
 
 import { EEWWord } from '../../data/vocabulary/eew_books';
@@ -605,6 +607,86 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               <span>Reset</span>
             </button>
           </div>
+        </div>
+      </div>
+
+      {/* Support Creator */}
+      <div
+        className="p-5 sm:p-6 rounded-2xl bg-app-card border border-app shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4 font-persian"
+        dir="rtl"
+      >
+        <div className="space-y-1">
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded-xl bg-[var(--accent-soft)] text-[var(--accent-text)] flex items-center justify-center shrink-0">
+              <Heart className="w-4 h-4" />
+            </div>
+            <h2 className="text-base sm:text-lg font-bold text-app-main">حمایت از سازنده</h2>
+          </div>
+          <p className="text-xs sm:text-sm text-app-muted leading-relaxed">
+            اگر این اپلیکیشن برایتان مفید بوده، با دنبال کردن کانال تلگرام و گیت‌هاب از توسعه آن حمایت کنید.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3 shrink-0 md:w-auto w-full">
+          <a
+            href="https://t.me/Alizjahan"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="px-4 py-3 rounded-xl bg-app-elevated/70 hover:bg-[var(--accent-soft)] border border-app hover:border-[var(--accent)]/50 text-app-main transition-all flex items-center justify-between gap-3 group"
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="w-5 h-5 text-[var(--accent-text)] shrink-0 transition-transform group-hover:scale-105"
+                aria-hidden="true"
+              >
+                <path d="M21.5 4.5 2.5 12l7 2.5L18 7.5l-6.5 8.5 6.5 4.5 3.5-16Z" />
+                <path d="M9.5 14.5v5l3-3" />
+              </svg>
+              <div className="min-w-0 text-right">
+                <div className="text-xs sm:text-sm font-bold text-app-main truncate">کانال تلگرام</div>
+                <div className="text-[11px] text-app-muted font-mono truncate" dir="ltr">
+                  @Alizjahan
+                </div>
+              </div>
+            </div>
+            <ArrowUpRight className="w-4 h-4 text-app-muted group-hover:text-[var(--accent-text)] group-hover:-translate-y-0.5 group-hover:translate-x-0.5 transition-all shrink-0" />
+          </a>
+
+          <a
+            href="https://github.com/Alizjahan"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="px-4 py-3 rounded-xl bg-app-elevated/70 hover:bg-[var(--accent-soft)] border border-app hover:border-[var(--accent)]/50 text-app-main transition-all flex items-center justify-between gap-3 group"
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="w-5 h-5 text-[var(--accent-text)] shrink-0 transition-transform group-hover:scale-105"
+                aria-hidden="true"
+              >
+                <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
+                <path d="M9 18c-4.51 2-5-2-7-2" />
+              </svg>
+              <div className="min-w-0 text-right">
+                <div className="text-xs sm:text-sm font-bold text-app-main truncate">گیت‌هاب</div>
+                <div className="text-[11px] text-app-muted font-mono truncate" dir="ltr">
+                  @Alizjahan
+                </div>
+              </div>
+            </div>
+            <ArrowUpRight className="w-4 h-4 text-app-muted group-hover:text-[var(--accent-text)] group-hover:-translate-y-0.5 group-hover:translate-x-0.5 transition-all shrink-0" />
+          </a>
         </div>
       </div>
 
