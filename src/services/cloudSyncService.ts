@@ -170,6 +170,8 @@ export const cloudSyncService = {
           ...(cloudUser.settings || {}),
           reviewRolloverHour:
             cloudUser.settings?.reviewRolloverHour ?? current.settings.reviewRolloverHour ?? 4,
+          hasSeenOnboarding:
+            cloudUser.settings?.hasSeenOnboarding ?? current.settings.hasSeenOnboarding,
         },
       });
     } else if (profile.username) {

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { BookOpen, CalendarCheck, Play, Sparkles, Target } from 'lucide-react';
+import { BookOpen, CalendarCheck, HelpCircle, Play, Sparkles, Target } from 'lucide-react';
 import { StudiedWordsModal, WordListMode } from '../common/StudiedWordsModal';
+import { LeitnerGuideModal } from '../common/LeitnerGuideModal';
 import {
   book1Vocab,
   book2Vocab,
@@ -48,6 +49,7 @@ const books = [
 
 export const VocabDashboard: React.FC<Props> = ({ onSelectBook, onStartReview }) => {
   const [wordListMode, setWordListMode] = useState<WordListMode | null>(null);
+  const [showGuideModal, setShowGuideModal] = useState(false);
   const [, setProgressVersion] = useState(0);
 
   useEffect(() => {
@@ -148,18 +150,28 @@ export const VocabDashboard: React.FC<Props> = ({ onSelectBook, onStartReview })
           </div>
         </div>
 
-        <button
-          disabled={reviewWords.length === 0}
-          onClick={() => onStartReview(reviewWords)}
-          className={`px-6 py-3 rounded-xl font-bold text-sm transition-all flex items-center justify-center gap-2 shrink-0 ${
-            reviewWords.length > 0
-              ? 'bg-[var(--accent)] hover:opacity-90 active:scale-[0.98] text-white shadow-md cursor-pointer'
-              : 'bg-app-elevated text-app-muted opacity-60 cursor-not-allowed'
-          }`}
-        >
-          <Play className="w-4 h-4 fill-current" />
-          <span>شروع مرور ({reviewWords.length})</span>
-        </button>
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => setShowGuideModal(true)}
+            className="px-4 py-3 rounded-xl bg-app-elevated hover-app-elevated border border-app text-app-main font-semibold text-xs sm:text-sm transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+          >
+            <HelpCircle className="w-4 h-4 text-[var(--accent-text)] shrink-0" />
+            <span>راهنمای جعبه مرور</span>
+          </button>
+          <button
+            disabled={reviewWords.length === 0}
+            onClick={() => onStartReview(reviewWords)}
+            className={`px-6 py-3 rounded-xl font-bold text-sm transition-all flex items-center justify-center gap-2 shrink-0 ${
+              reviewWords.length > 0
+                ? 'bg-[var(--accent)] hover:opacity-90 active:scale-[0.98] text-white shadow-md cursor-pointer'
+                : 'bg-app-elevated text-app-muted opacity-60 cursor-not-allowed'
+            }`}
+          >
+            <Play className="w-4 h-4 fill-current" />
+            <span>شروع مرور ({reviewWords.length})</span>
+          </button>
+        </div>
       </div>
 
       {/* 6 Books Grid */}
@@ -249,6 +261,11 @@ export const VocabDashboard: React.FC<Props> = ({ onSelectBook, onStartReview })
         mode={wordListMode ?? 'studied'}
         onClose={() => setWordListMode(null)}
         onStartReview={onStartReview}
+      />
+
+      <LeitnerGuideModal
+        isOpen={showGuideModal}
+        onClose={() => setShowGuideModal(false)}
       />
     </div>
   );

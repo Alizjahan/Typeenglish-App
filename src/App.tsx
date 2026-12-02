@@ -9,6 +9,7 @@ import { VocabDashboard } from './components/practice/VocabDashboard';
 import { VocabularyPlayer } from './components/practice/VocabularyPlayer';
 import { ProfileScreen } from './components/profile/ProfileScreen';
 import { AuthModal } from './components/auth/AuthModal';
+import { OnboardingGuideModal } from './components/common/OnboardingGuideModal';
 import {
   book1Vocab,
   book2Vocab,
@@ -37,6 +38,7 @@ export default function App() {
   const [syncVersion, setSyncVersion] = useState(0);
   const [isPasswordRecovery, setIsPasswordRecovery] = useState(false);
   const [showAuthModal, setShowAuthModal] = useState(false);
+  const [showOnboardingModal, setShowOnboardingModal] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
 
 const THEME_BAR_COLORS: Record<string, string> = {
@@ -163,14 +165,30 @@ const THEME_BAR_COLORS: Record<string, string> = {
       <AuthModal
         isOpen={showAuthModal}
         isPasswordRecovery={isPasswordRecovery}
-        onSuccess={() => {
+        onSuccess={(info) => {
           setShowAuthModal(false);
           setIsLoggedIn(true);
-          setUser(storageService.getUser());
+          const currentUser = storageService.getUser();
+          setUser(currentUser);
           setSyncVersion((v) => v + 1);
+          const pendingOnboarding = localStorage.getItem('te_pending_onboarding') === '1';
+          if ((info?.isNewSignUp || pendingOnboarding) && !currentUser.settings.hasSeenOnboarding) {
+            localStorage.removeItem('te_pending_onboarding');
+            setShowOnboardingModal(true);
+          }
         }}
         onContinueAsGuest={() => setShowAuthModal(false)}
         onClearRecovery={() => setIsPasswordRecovery(false)}
+      />
+
+      <OnboardingGuideModal
+        isOpen={showOnboardingModal}
+        onComplete={() => {
+          localStorage.removeItem('te_pending_onboarding');
+          handleUpdateUser({ settings: { ...user.settings, hasSeenOnboarding: true } });
+          cloudSyncService.scheduleAutoPush();
+          setShowOnboardingModal(false);
+        }}
       />
 
       <div className="flex flex-col min-h-[100dvh] w-full bg-app-bg relative overflow-hidden font-sans selection:bg-cyan-500/30">

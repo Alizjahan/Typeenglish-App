@@ -5,7 +5,7 @@ import { cloudSyncService } from '../../services/cloudSyncService';
 interface Props {
   isOpen: boolean;
   isPasswordRecovery?: boolean;
-  onSuccess: () => void;
+  onSuccess: (info?: { isNewSignUp?: boolean }) => void;
   onContinueAsGuest: () => void;
   onClearRecovery?: () => void;
 }
@@ -40,14 +40,15 @@ export const AuthModal: React.FC<Props> = ({
     try {
       if (mode === 'signin') {
         await cloudSyncService.signIn(identifier, password);
-        onSuccess();
+        onSuccess({ isNewSignUp: false });
       } else if (mode === 'signup') {
         const res = await cloudSyncService.signUp(username, email, password);
         if (res.needsEmailConfirm) {
+          localStorage.setItem('te_pending_onboarding', '1');
           setMessage('ثبت‌نام انجام شد! لطفاً ایمیل خود را تایید کنید و سپس وارد شوید.');
           setMode('signin');
         } else {
-          onSuccess();
+          onSuccess({ isNewSignUp: true });
         }
       } else if (mode === 'forgot') {
         await cloudSyncService.sendPasswordReset(email);

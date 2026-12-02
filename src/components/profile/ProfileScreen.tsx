@@ -4,6 +4,7 @@ import { storageService } from '../../services/storageService';
 import { vocabProgressService, MASTERED_BOX } from '../../services/vocabProgressService';
 import { cloudSyncService, CloudAccountInfo } from '../../services/cloudSyncService';
 import { StudiedWordsModal, WordListMode } from '../common/StudiedWordsModal';
+import { LeitnerGuideModal } from '../common/LeitnerGuideModal';
 import {
   UserCircle2,
   Download,
@@ -21,6 +22,7 @@ import {
   LogIn,
   KeyRound,
   ChevronLeft,
+  HelpCircle,
 } from 'lucide-react';
 
 import { EEWWord } from '../../data/vocabulary/eew_books';
@@ -62,6 +64,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   const [passBusy, setPassBusy] = useState(false);
   const [passMsg, setPassMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [wordListMode, setWordListMode] = useState<WordListMode | null>(null);
+  const [showGuideModal, setShowGuideModal] = useState(false);
 
   useEffect(() => {
     let mounted = true;
@@ -422,7 +425,20 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
       )}
 
       {/* Stats Row */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="space-y-2.5">
+        <div className="flex justify-end">
+          <button
+            type="button"
+            onClick={() => setShowGuideModal(true)}
+            className="px-3.5 py-2 rounded-xl bg-app-card border border-app hover:border-[var(--accent)]/60 text-app-main text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-all cursor-pointer font-persian"
+            dir="rtl"
+          >
+            <HelpCircle className="w-4 h-4 text-[var(--accent-text)] shrink-0" />
+            <span>راهنمای جعبه مرور</span>
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {[
           {
             mode: 'studied' as const,
@@ -497,6 +513,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             </button>
           );
         })}
+        </div>
       </div>
 
       {/* Theme & Backup */}
@@ -594,6 +611,11 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         mode={wordListMode ?? 'studied'}
         onClose={() => setWordListMode(null)}
         onStartReview={onStartReview}
+      />
+
+      <LeitnerGuideModal
+        isOpen={showGuideModal}
+        onClose={() => setShowGuideModal(false)}
       />
     </div>
   );
