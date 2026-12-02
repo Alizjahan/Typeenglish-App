@@ -168,6 +168,8 @@ export const cloudSyncService = {
         settings: {
           ...current.settings,
           ...(cloudUser.settings || {}),
+          reviewRolloverHour:
+            cloudUser.settings?.reviewRolloverHour ?? current.settings.reviewRolloverHour ?? 4,
         },
       });
     } else if (profile.username) {
@@ -212,7 +214,10 @@ export const cloudSyncService = {
         user_settings: {
           name: user.name,
           dailyGoalMinutes: user.dailyGoalMinutes,
-          settings: user.settings,
+          settings: {
+            ...user.settings,
+            reviewRolloverHour: user.settings.reviewRolloverHour ?? 4,
+          },
         },
         vocab_progress: mergedVocab,
         updated_at: new Date().toISOString(),

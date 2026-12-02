@@ -338,11 +338,14 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             <span className="text-xs text-app-muted font-persian">ساعت شروع روز مرور</span>
             <select
               value={user.settings.reviewRolloverHour ?? 4}
-              onChange={(e) =>
+              onChange={(e) => {
+                const newHour = Number(e.target.value);
                 onUpdateUser({
-                  settings: { ...user.settings, reviewRolloverHour: Number(e.target.value) },
-                })
-              }
+                  settings: { ...user.settings, reviewRolloverHour: newHour },
+                });
+                vocabProgressService.rescheduleFutureReviews(newHour);
+                cloudSyncService.scheduleAutoPush();
+              }}
               className="px-2.5 py-1 rounded-lg bg-app-elevated border border-app text-app-main font-mono text-[11px] font-semibold outline-none focus:border-[var(--accent)] cursor-pointer"
               aria-label="ساعت شروع روز مرور"
             >

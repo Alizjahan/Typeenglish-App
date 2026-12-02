@@ -129,4 +129,31 @@ export const vocabProgressService = {
       cloudSyncService.scheduleAutoPush();
     }).catch(() => {});
   },
+
+  rescheduleFutureReviews(newRolloverHour: number) {
+    const safeHour = Math.min(23, Math.max(0, Math.floor(newRolloverHour)));
+    const all = this.getAllProgress();
+    const now = Date.now();
+    let changed = false;
+
+    for (const p of Object.values(all)) {
+      if (p.nextReviewAt > now) {
+        const target = new Date(p.nextReviewAt);
+        target.setHours(safeHour, 0, 0, 0);
+        const updatedTs = target.getTime();
+        if (updatedTs !== p.nextReviewAt) {
+          p.nextReviewAt = updatedTs;
+          changed = true;
+        }
+      }
+    }
+
+    if (changed) {
+      this.saveProgress(all);
+    }
+
+    import('./cloudSyncService').then(({ cloudSyncService }) => {
+      cloudSyncService.scheduleAutoPush();
+    }).catch(() => {});
+  },
 };
