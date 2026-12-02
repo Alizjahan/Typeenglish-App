@@ -190,7 +190,7 @@ export const StudiedWordsModal: React.FC<Props> = ({
                     <Volume2 className="w-4 h-4" />
                   </button>
                   <div className="min-w-0">
-                    <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                    <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
                       <span className="font-bold text-sm sm:text-base text-app-main truncate">
                         {word.word}
                       </span>
@@ -200,9 +200,17 @@ export const StudiedWordsModal: React.FC<Props> = ({
                       >
                         /{word.ipa}/
                       </span>
-                      {posLabel && (
+                      <span
+                        className="text-xs sm:text-sm font-semibold text-[var(--accent-text)] font-persian"
+                        dir="rtl"
+                      >
+                        {fa}
+                      </span>
+                    </div>
+                    {posLabel && (
+                      <div className="mt-1">
                         <span
-                          className="px-1.5 py-0.5 rounded-md border text-[11px] font-medium leading-tight font-persian shrink-0"
+                          className="inline-block px-1.5 py-0.5 rounded-md border text-[11px] font-medium leading-tight font-persian"
                           style={{
                             backgroundColor: 'var(--accent-soft)',
                             color: 'var(--accent-text)',
@@ -212,11 +220,8 @@ export const StudiedWordsModal: React.FC<Props> = ({
                         >
                           {posLabel}
                         </span>
-                      )}
-                    </div>
-                    <p className="text-xs sm:text-sm text-[var(--accent-text)] font-persian truncate" dir="rtl">
-                      {fa}
-                    </p>
+                      </div>
+                    )}
                   </div>
                 </div>
 
