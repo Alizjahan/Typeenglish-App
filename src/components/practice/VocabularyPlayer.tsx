@@ -681,10 +681,10 @@ export const VocabularyPlayer: React.FC<Props> = ({
                     const isCurrent = currentWordBox === item.b || (currentWordBox >= 6 && item.b === 6);
                     return (
                       <span
-                        className={`px-1.5 sm:px-2 py-0.5 rounded-md border transition-colors text-center truncate w-full sm:w-auto ${
+                        className={`px-1.5 sm:px-2 py-0.5 rounded-md transition-colors text-center truncate w-full sm:w-auto ${
                           isCurrent
-                            ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] border-[var(--accent)]/45 font-semibold'
-                            : 'bg-app-elevated/45 border-app text-app-muted'
+                            ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] font-semibold'
+                            : 'bg-app-elevated/35 text-app-muted/80'
                         }`}
                       >
                         {item.label}
@@ -692,9 +692,9 @@ export const VocabularyPlayer: React.FC<Props> = ({
                     );
                   };
                   return (
-                    <div className="pt-2 border-t border-app">
+                    <div className="pt-2.5 mt-0.5 border-t-2 border-app">
                       {/* Mobile S-path: 1 <- 2 <- 3 (down arrow under 3) 4 -> 5 -> 6 */}
-                      <div className="sm:hidden space-y-0.5 text-[10px] text-app-muted">
+                      <div className="sm:hidden space-y-0.5 text-[9.5px] text-app-muted/80">
                         <div className="grid grid-cols-[1fr_auto_1fr_auto_1fr] items-center gap-1">
                           {renderBoxPill(boxItems[0])}
                           <span className="opacity-60" aria-hidden="true">←</span>
@@ -719,7 +719,7 @@ export const VocabularyPlayer: React.FC<Props> = ({
                       </div>
 
                       {/* Desktop 1-row path */}
-                      <div className="hidden sm:flex sm:flex-wrap sm:items-center sm:justify-center gap-1.5 text-[10.5px] text-app-muted">
+                      <div className="hidden sm:flex sm:flex-wrap sm:items-center sm:justify-center gap-1.5 text-[10px] text-app-muted/80">
                         {boxItems.map((item) => (
                           <div key={item.b} className="flex items-center gap-1.5">
                             {renderBoxPill(item)}
