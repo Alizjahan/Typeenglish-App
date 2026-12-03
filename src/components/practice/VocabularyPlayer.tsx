@@ -81,7 +81,7 @@ export const VocabularyPlayer: React.FC<Props> = ({
   const [requeuedIds, setRequeuedIds] = useState<Record<string, boolean>>({});
   const [currentIndex, setCurrentIndex] = useState(0);
   const [step, setStep] = useState<Step>('typing');
-  const [selectedRatingIdx, setSelectedRatingIdx] = useState<number>(0);
+  const [selectedRatingIdx, setSelectedRatingIdx] = useState<number | null>(null);
   const [typingStats, setTypingStats] = useState<{ accuracy: number; wpm: number } | null>(null);
   const [imageError, setImageError] = useState(false);
   const [, setLexiconTick] = useState(0);
@@ -134,7 +134,7 @@ export const VocabularyPlayer: React.FC<Props> = ({
       const handleRevealKey = (e: KeyboardEvent) => {
         if (e.key === 'Enter') {
           e.preventDefault();
-          setSelectedRatingIdx(0);
+          setSelectedRatingIdx(null);
           setStep('rating');
         }
       };
@@ -150,14 +150,18 @@ export const VocabularyPlayer: React.FC<Props> = ({
           if (opt) handleRate(opt.rating);
         } else if (e.key === 'ArrowLeft') {
           e.preventDefault();
-          setSelectedRatingIdx((prev) => (prev + 1) % RATING_OPTIONS.length);
+          setSelectedRatingIdx((prev) => (prev === null ? 0 : (prev + 1) % RATING_OPTIONS.length));
         } else if (e.key === 'ArrowRight') {
           e.preventDefault();
-          setSelectedRatingIdx((prev) => (prev - 1 + RATING_OPTIONS.length) % RATING_OPTIONS.length);
+          setSelectedRatingIdx((prev) =>
+            prev === null ? RATING_OPTIONS.length - 1 : (prev - 1 + RATING_OPTIONS.length) % RATING_OPTIONS.length
+          );
         } else if (e.key === 'Enter') {
           e.preventDefault();
-          const opt = RATING_OPTIONS[selectedRatingIdx];
-          if (opt) handleRate(opt.rating);
+          if (selectedRatingIdx !== null) {
+            const opt = RATING_OPTIONS[selectedRatingIdx];
+            if (opt) handleRate(opt.rating);
+          }
         }
       };
       window.addEventListener('keydown', handleRatingKey);
@@ -592,7 +596,7 @@ export const VocabularyPlayer: React.FC<Props> = ({
                 </p>
                 <button
                   onClick={() => {
-                    setSelectedRatingIdx(0);
+                    setSelectedRatingIdx(null);
                     setStep('rating');
                   }}
                   className="w-full max-w-sm py-3 px-6 rounded-full bg-[var(--accent)] hover:opacity-90 active:scale-[0.98] text-white font-semibold text-sm sm:text-base transition-all shadow-sm font-persian cursor-pointer"
@@ -628,12 +632,16 @@ export const VocabularyPlayer: React.FC<Props> = ({
                         type="button"
                         onClick={() => handleRate(opt.rating)}
                         onMouseEnter={() => setSelectedRatingIdx(idx)}
+                        onMouseLeave={() => setSelectedRatingIdx(null)}
+                        onPointerDown={() => setSelectedRatingIdx(idx)}
                         style={{
-                          borderColor: isSelected ? opt.colorVar : undefined,
+                          borderColor: isSelected
+                            ? opt.colorVar
+                            : `color-mix(in srgb, ${opt.colorVar} 45%, transparent)`,
                           backgroundColor: isSelected ? opt.softVar : undefined,
                         }}
-                        className={`py-1.5 sm:py-2.5 px-2 sm:px-2.5 rounded-2xl bg-app-elevated/60 border text-app-main transition-all cursor-pointer active:scale-[0.98] flex flex-col items-center gap-0.5 sm:gap-1 group ${
-                          isSelected ? 'shadow-sm' : 'border-app hover:bg-app-elevated'
+                        className={`py-1.5 sm:py-2.5 px-2 sm:px-2.5 rounded-2xl bg-app-elevated/50 border text-app-main transition-all cursor-pointer active:scale-[0.98] flex flex-col items-center gap-0.5 sm:gap-1 group ${
+                          isSelected ? 'shadow-sm' : ''
                         }`}
                       >
                         <div className="flex items-center gap-1.5 sm:gap-2">
