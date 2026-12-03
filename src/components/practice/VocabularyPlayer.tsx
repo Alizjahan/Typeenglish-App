@@ -606,12 +606,23 @@ export const VocabularyPlayer: React.FC<Props> = ({
 
             {step === 'rating' && (() => {
               const currentWordBox = vocabProgressService.getProgress(word.id)?.box ?? 0;
+              const getBoxHint = (rating: Rating, nextBox: number): string => {
+                if (rating === 'unknown') return 'برگرد به جعبه ۱';
+                if (rating === 'hard') {
+                  return currentWordBox <= 1 ? 'بمان در جعبه ۱' : `۱ جعبه عقب (جعبه ${nextBox})`;
+                }
+                if (rating === 'medium') {
+                  return currentWordBox >= 6 ? 'بمان در جعبه ۶' : `۱ جعبه جلو (جعبه ${nextBox})`;
+                }
+                return currentWordBox >= 7 ? 'بمان در جعبه ۷' : `۲ جعبه جلو (جعبه ${nextBox})`;
+              };
               return (
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1 font-persian" dir="rtl">
                 {RATING_OPTIONS.map((opt, idx) => {
                   const isSelected = selectedRatingIdx === idx;
-                  const { days } = getNextBoxAndDays(currentWordBox, opt.rating);
+                  const { nextBox, days } = getNextBoxAndDays(currentWordBox, opt.rating);
                   const dynamicInterval = formatIntervalLabelFa(days);
+                  const boxHint = getBoxHint(opt.rating, nextBox);
                   return (
                     <button
                       key={opt.rating}
@@ -622,7 +633,7 @@ export const VocabularyPlayer: React.FC<Props> = ({
                         borderColor: isSelected ? opt.colorVar : undefined,
                         backgroundColor: isSelected ? opt.softVar : undefined,
                       }}
-                      className={`py-2.5 px-3 rounded-2xl bg-app-elevated/60 border text-app-main transition-all cursor-pointer active:scale-[0.98] flex flex-col items-center gap-1 group ${
+                      className={`py-2.5 px-2.5 rounded-2xl bg-app-elevated/60 border text-app-main transition-all cursor-pointer active:scale-[0.98] flex flex-col items-center gap-1 group ${
                         isSelected ? 'shadow-sm' : 'border-app hover:bg-app-elevated'
                       }`}
                     >
@@ -639,10 +650,10 @@ export const VocabularyPlayer: React.FC<Props> = ({
                         <span className="font-semibold text-xs sm:text-sm">{opt.label}</span>
                       </div>
                       <span
-                        className="text-[10px] font-medium"
+                        className="text-[10px] sm:text-[10.5px] font-medium leading-tight text-center"
                         style={{ color: isSelected ? opt.colorVar : 'var(--text-muted)' }}
                       >
-                        {dynamicInterval}
+                        {boxHint} · {dynamicInterval}
                       </span>
                     </button>
                   );
