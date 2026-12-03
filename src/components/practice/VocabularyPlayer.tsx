@@ -611,9 +611,9 @@ export const VocabularyPlayer: React.FC<Props> = ({
                   return currentWordBox <= 1 ? 'بمان در جعبه ۱' : `۱ جعبه عقب (جعبه ${nextBox})`;
                 }
                 if (rating === 'medium') {
-                  return currentWordBox >= 6 ? 'بمان در جعبه ۶' : `۱ جعبه جلو (جعبه ${nextBox})`;
+                  return currentWordBox >= 6 ? 'بمان در جعبه ۶' : `یک جعبه برو جلو (جعبه ${nextBox})`;
                 }
-                return currentWordBox >= 7 ? 'بمان در جعبه ۷' : `۲ جعبه جلو (جعبه ${nextBox})`;
+                return currentWordBox >= 7 ? 'بمان در جعبه ۷' : `دو جعبه برو جلو (جعبه ${nextBox})`;
               };
               return (
               <div className="space-y-2.5 pt-1 font-persian" dir="rtl">
@@ -659,8 +659,8 @@ export const VocabularyPlayer: React.FC<Props> = ({
                   })}
                 </div>
 
-                {/* Compact Leitner Box Reference Strip */}
-                <div className="flex flex-wrap items-center justify-center gap-1.5 pt-0.5 text-[10.5px] text-app-muted">
+                {/* Compact Leitner Box Reference Path (3+3 symmetric on mobile, 1 row on desktop) */}
+                <div className="grid grid-cols-3 sm:flex sm:flex-wrap sm:items-center sm:justify-center gap-x-1 gap-y-1.5 pt-0.5 text-[10px] sm:text-[10.5px] text-app-muted">
                   {[
                     { b: 1, label: 'جعبه ۱: ۱ روز' },
                     { b: 2, label: 'جعبه ۲: ۳ روز' },
@@ -670,17 +670,29 @@ export const VocabularyPlayer: React.FC<Props> = ({
                     { b: 6, label: 'جعبه ۶: ۲ ماه' },
                   ].map((item) => {
                     const isCurrent = currentWordBox === item.b || (currentWordBox >= 6 && item.b === 6);
+                    const showArrow = item.b < 6;
                     return (
-                      <span
-                        key={item.b}
-                        className={`px-2 py-0.5 rounded-md border transition-colors ${
-                          isCurrent
-                            ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] border-[var(--accent)]/40 font-semibold'
-                            : 'bg-app-elevated/45 border-app text-app-muted'
-                        }`}
-                      >
-                        {item.label}
-                      </span>
+                      <div key={item.b} className="flex items-center justify-center gap-1 min-w-0">
+                        <span
+                          className={`px-1.5 sm:px-2 py-0.5 rounded-md border transition-colors text-center truncate w-full sm:w-auto ${
+                            isCurrent
+                              ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] border-[var(--accent)]/40 font-semibold'
+                              : 'bg-app-elevated/45 border-app text-app-muted'
+                          }`}
+                        >
+                          {item.label}
+                        </span>
+                        {showArrow && (
+                          <span
+                            className={`text-[10px] opacity-55 shrink-0 ${
+                              item.b === 3 ? 'hidden sm:inline' : ''
+                            }`}
+                            aria-hidden="true"
+                          >
+                            ←
+                          </span>
+                        )}
+                      </div>
                     );
                   })}
                 </div>
