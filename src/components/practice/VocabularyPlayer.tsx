@@ -7,7 +7,6 @@ import {
   vocabProgressService,
   Rating,
   getNextBoxAndDays,
-  formatIntervalLabelFa,
 } from '../../services/vocabProgressService';
 import { VocabularyMediaService } from '../../services/vocabularyMediaService';
 import {
@@ -617,47 +616,74 @@ export const VocabularyPlayer: React.FC<Props> = ({
                 return currentWordBox >= 7 ? 'بمان در جعبه ۷' : `۲ جعبه جلو (جعبه ${nextBox})`;
               };
               return (
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1 font-persian" dir="rtl">
-                {RATING_OPTIONS.map((opt, idx) => {
-                  const isSelected = selectedRatingIdx === idx;
-                  const { nextBox, days } = getNextBoxAndDays(currentWordBox, opt.rating);
-                  const dynamicInterval = formatIntervalLabelFa(days);
-                  const boxHint = getBoxHint(opt.rating, nextBox);
-                  return (
-                    <button
-                      key={opt.rating}
-                      type="button"
-                      onClick={() => handleRate(opt.rating)}
-                      onMouseEnter={() => setSelectedRatingIdx(idx)}
-                      style={{
-                        borderColor: isSelected ? opt.colorVar : undefined,
-                        backgroundColor: isSelected ? opt.softVar : undefined,
-                      }}
-                      className={`py-2.5 px-2.5 rounded-2xl bg-app-elevated/60 border text-app-main transition-all cursor-pointer active:scale-[0.98] flex flex-col items-center gap-1 group ${
-                        isSelected ? 'shadow-sm' : 'border-app hover:bg-app-elevated'
-                      }`}
-                    >
-                      <div className="flex items-center gap-2">
-                        <span
-                          style={{
-                            backgroundColor: opt.softVar,
-                            color: opt.colorVar,
-                          }}
-                          className="w-6 h-6 rounded-lg border border-current/25 font-sans text-xs font-bold tabular-nums leading-none inline-flex items-center justify-center shrink-0 transition-transform group-hover:scale-105"
-                        >
-                          {opt.keyNum}
-                        </span>
-                        <span className="font-semibold text-xs sm:text-sm">{opt.label}</span>
-                      </div>
-                      <span
-                        className="text-[10px] sm:text-[10.5px] font-medium leading-tight text-center"
-                        style={{ color: isSelected ? opt.colorVar : 'var(--text-muted)' }}
+              <div className="space-y-2.5 pt-1 font-persian" dir="rtl">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                  {RATING_OPTIONS.map((opt, idx) => {
+                    const isSelected = selectedRatingIdx === idx;
+                    const { nextBox } = getNextBoxAndDays(currentWordBox, opt.rating);
+                    const boxHint = getBoxHint(opt.rating, nextBox);
+                    return (
+                      <button
+                        key={opt.rating}
+                        type="button"
+                        onClick={() => handleRate(opt.rating)}
+                        onMouseEnter={() => setSelectedRatingIdx(idx)}
+                        style={{
+                          borderColor: isSelected ? opt.colorVar : undefined,
+                          backgroundColor: isSelected ? opt.softVar : undefined,
+                        }}
+                        className={`py-2.5 px-2.5 rounded-2xl bg-app-elevated/60 border text-app-main transition-all cursor-pointer active:scale-[0.98] flex flex-col items-center gap-1 group ${
+                          isSelected ? 'shadow-sm' : 'border-app hover:bg-app-elevated'
+                        }`}
                       >
-                        {boxHint} · {dynamicInterval}
+                        <div className="flex items-center gap-2">
+                          <span
+                            style={{
+                              backgroundColor: opt.softVar,
+                              color: opt.colorVar,
+                            }}
+                            className="w-6 h-6 rounded-lg border border-current/25 font-sans text-xs font-bold tabular-nums leading-none inline-flex items-center justify-center shrink-0 transition-transform group-hover:scale-105"
+                          >
+                            {opt.keyNum}
+                          </span>
+                          <span className="font-semibold text-xs sm:text-sm">{opt.label}</span>
+                        </div>
+                        <span
+                          className="text-[10.5px] font-medium leading-tight text-center"
+                          style={{ color: isSelected ? opt.colorVar : 'var(--text-muted)' }}
+                        >
+                          {boxHint}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Compact Leitner Box Reference Strip */}
+                <div className="flex flex-wrap items-center justify-center gap-1.5 pt-0.5 text-[10.5px] text-app-muted">
+                  {[
+                    { b: 1, label: 'جعبه ۱: ۱ روز' },
+                    { b: 2, label: 'جعبه ۲: ۳ روز' },
+                    { b: 3, label: 'جعبه ۳: ۷ روز' },
+                    { b: 4, label: 'جعبه ۴: ۱۴ روز' },
+                    { b: 5, label: 'جعبه ۵: ۱ ماه' },
+                    { b: 6, label: 'جعبه ۶: ۲ ماه' },
+                  ].map((item) => {
+                    const isCurrent = currentWordBox === item.b || (currentWordBox >= 6 && item.b === 6);
+                    return (
+                      <span
+                        key={item.b}
+                        className={`px-2 py-0.5 rounded-md border transition-colors ${
+                          isCurrent
+                            ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] border-[var(--accent)]/40 font-semibold'
+                            : 'bg-app-elevated/45 border-app text-app-muted'
+                        }`}
+                      >
+                        {item.label}
                       </span>
-                    </button>
-                  );
-                })}
+                    );
+                  })}
+                </div>
               </div>
               );
             })()}
