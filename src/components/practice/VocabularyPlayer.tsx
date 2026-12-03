@@ -681,10 +681,10 @@ export const VocabularyPlayer: React.FC<Props> = ({
                     const isCurrent = currentWordBox === item.b || (currentWordBox >= 6 && item.b === 6);
                     return (
                       <span
-                        className={`px-1.5 sm:px-2 py-0.5 rounded-md transition-colors text-center truncate w-full sm:w-auto ${
+                        className={`px-1.5 sm:px-2 py-0.5 rounded-md border transition-colors text-center truncate w-full sm:w-auto ${
                           isCurrent
-                            ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] font-semibold'
-                            : 'bg-app-elevated/35 text-app-muted/80'
+                            ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] border-[var(--accent)]/30 font-semibold'
+                            : 'bg-app-elevated/35 border-[var(--border-subtle)]/60 text-app-muted/80'
                         }`}
                       >
                         {item.label}
