@@ -402,7 +402,7 @@ export const VocabularyPlayer: React.FC<Props> = ({
             </div>
           </div>
 
-          <div className="aspect-square max-h-[112px] sm:max-h-[190px] md:max-h-[260px] w-full mx-auto bg-app-elevated/40 rounded-xl border border-app overflow-hidden flex items-center justify-center relative">
+          <div className="aspect-square max-h-[136px] sm:max-h-[190px] md:max-h-[260px] w-full mx-auto bg-app-elevated/40 rounded-xl border border-app overflow-hidden flex items-center justify-center relative">
             {word.image && !imageError ? (
               <img
                 key={word.image}
@@ -684,7 +684,7 @@ export const VocabularyPlayer: React.FC<Props> = ({
                     );
                   };
                   return (
-                    <>
+                    <div className="pt-2 border-t border-app">
                       {/* Mobile S-path: 1 <- 2 <- 3 (down arrow under 3) 4 -> 5 -> 6 */}
                       <div className="sm:hidden space-y-0.5 text-[10px] text-app-muted">
                         <div className="grid grid-cols-[1fr_auto_1fr_auto_1fr] items-center gap-1">
@@ -721,7 +721,7 @@ export const VocabularyPlayer: React.FC<Props> = ({
                           </div>
                         ))}
                       </div>
-                    </>
+                    </div>
                   );
                 })()}
               </div>
