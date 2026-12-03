@@ -273,7 +273,7 @@ export const VocabularyPlayer: React.FC<Props> = ({
   };
 
   return (
-    <div className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-4 flex flex-col gap-3">
+    <div className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-2 sm:py-4 flex flex-col gap-2 sm:gap-3">
       {/* Top Navigation Bar */}
       <div className="flex items-center justify-between gap-3">
         <button
@@ -334,9 +334,9 @@ export const VocabularyPlayer: React.FC<Props> = ({
       </div>
 
       {/* Main Word Card - Wide 2-Column on Desktop to eliminate vertical scroll */}
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5 sm:gap-4 items-start">
         {/* Left Column: Mobile Word Header + Image + Hint */}
-        <div className="md:col-span-4 bg-app-card rounded-2xl border border-app p-4 shadow-sm flex flex-col gap-3">
+        <div className="md:col-span-4 bg-app-card rounded-2xl border border-app p-3 sm:p-4 shadow-sm flex flex-col gap-2 sm:gap-3">
           {/* Mobile-only Word Header (above image) */}
           <div className="flex md:hidden items-center justify-between gap-2">
             <div className="min-w-0">
@@ -402,7 +402,7 @@ export const VocabularyPlayer: React.FC<Props> = ({
             </div>
           </div>
 
-          <div className="aspect-square max-h-[150px] sm:max-h-[190px] md:max-h-[260px] w-full mx-auto bg-app-elevated/40 rounded-xl border border-app overflow-hidden flex items-center justify-center relative">
+          <div className="aspect-square max-h-[112px] sm:max-h-[190px] md:max-h-[260px] w-full mx-auto bg-app-elevated/40 rounded-xl border border-app overflow-hidden flex items-center justify-center relative">
             {word.image && !imageError ? (
               <img
                 key={word.image}
@@ -432,7 +432,7 @@ export const VocabularyPlayer: React.FC<Props> = ({
 
         {/* Right Column: Desktop Word Header + Definition + Example + Typing / Rating */}
         <div className="md:col-span-8">
-          <div className="bg-app-card rounded-2xl border border-app p-4 sm:p-5 shadow-sm flex flex-col gap-3">
+          <div className="bg-app-card rounded-2xl border border-app p-3 sm:p-5 shadow-sm flex flex-col gap-2 sm:gap-3">
             {/* Desktop-only Word Header (to the right of image) */}
             <div className="hidden md:flex items-center justify-between gap-3">
               <div className="min-w-0">
@@ -499,9 +499,9 @@ export const VocabularyPlayer: React.FC<Props> = ({
             </div>
 
             {/* Definitions & Example (with inline Persian when revealed) */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 sm:gap-2.5">
 
-              <div className="rounded-xl bg-app-elevated/70 border border-app px-3.5 py-2.5 space-y-1.5">
+              <div className="rounded-xl bg-app-elevated/70 border border-app px-3 py-2 sm:px-3.5 sm:py-2.5 space-y-1 sm:space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-indigo-500/15 text-indigo-500">
                     Definition
@@ -523,8 +523,8 @@ export const VocabularyPlayer: React.FC<Props> = ({
                 )}
               </div>
 
-              <div className="rounded-xl bg-[var(--accent-soft)] border border-[var(--accent)]/20 px-3.5 py-2.5 flex justify-between items-start gap-3">
-                <div className="space-y-1.5 flex-1">
+              <div className="rounded-xl bg-[var(--accent-soft)] border border-[var(--accent)]/20 px-3 py-2 sm:px-3.5 sm:py-2.5 flex justify-between items-start gap-2.5 sm:gap-3">
+                <div className="space-y-1 sm:space-y-1.5 flex-1">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-[var(--accent)]/15 text-[var(--accent-text)]">
                       Example
@@ -616,8 +616,8 @@ export const VocabularyPlayer: React.FC<Props> = ({
                 return currentWordBox >= 7 ? 'بمان در جعبه ۷' : `دو جعبه برو جلو (جعبه ${nextBox})`;
               };
               return (
-              <div className="space-y-2.5 pt-1 font-persian" dir="rtl">
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <div className="space-y-2 pt-0.5 sm:pt-1 font-persian" dir="rtl">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2.5">
                   {RATING_OPTIONS.map((opt, idx) => {
                     const isSelected = selectedRatingIdx === idx;
                     const { nextBox } = getNextBoxAndDays(currentWordBox, opt.rating);
@@ -632,24 +632,24 @@ export const VocabularyPlayer: React.FC<Props> = ({
                           borderColor: isSelected ? opt.colorVar : undefined,
                           backgroundColor: isSelected ? opt.softVar : undefined,
                         }}
-                        className={`py-2.5 px-2.5 rounded-2xl bg-app-elevated/60 border text-app-main transition-all cursor-pointer active:scale-[0.98] flex flex-col items-center gap-1 group ${
+                        className={`py-1.5 sm:py-2.5 px-2 sm:px-2.5 rounded-2xl bg-app-elevated/60 border text-app-main transition-all cursor-pointer active:scale-[0.98] flex flex-col items-center gap-0.5 sm:gap-1 group ${
                           isSelected ? 'shadow-sm' : 'border-app hover:bg-app-elevated'
                         }`}
                       >
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-1.5 sm:gap-2">
                           <span
                             style={{
                               backgroundColor: opt.softVar,
                               color: opt.colorVar,
                             }}
-                            className="w-6 h-6 rounded-lg border border-current/25 font-sans text-xs font-bold tabular-nums leading-none inline-flex items-center justify-center shrink-0 transition-transform group-hover:scale-105"
+                            className="w-5 h-5 sm:w-6 sm:h-6 rounded-lg border border-current/25 font-sans text-[11px] sm:text-xs font-bold tabular-nums leading-none inline-flex items-center justify-center shrink-0 transition-transform group-hover:scale-105"
                           >
                             {opt.keyNum}
                           </span>
                           <span className="font-semibold text-xs sm:text-sm">{opt.label}</span>
                         </div>
                         <span
-                          className="text-[10.5px] font-medium leading-tight text-center"
+                          className="text-[10px] sm:text-[10.5px] font-medium leading-tight text-center"
                           style={{ color: isSelected ? opt.colorVar : 'var(--text-muted)' }}
                         >
                           {boxHint}
@@ -659,43 +659,71 @@ export const VocabularyPlayer: React.FC<Props> = ({
                   })}
                 </div>
 
-                {/* Compact Leitner Box Reference Path (3+3 symmetric on mobile, 1 row on desktop) */}
-                <div className="grid grid-cols-3 sm:flex sm:flex-wrap sm:items-center sm:justify-center gap-x-1 gap-y-1.5 pt-0.5 text-[10px] sm:text-[10.5px] text-app-muted">
-                  {[
+                {/* Compact Leitner Box Reference Path: S-snake 3+3 on Mobile, 1-row on Desktop */}
+                {(() => {
+                  const boxItems = [
                     { b: 1, label: 'جعبه ۱: ۱ روز' },
                     { b: 2, label: 'جعبه ۲: ۳ روز' },
                     { b: 3, label: 'جعبه ۳: ۷ روز' },
                     { b: 4, label: 'جعبه ۴: ۱۴ روز' },
                     { b: 5, label: 'جعبه ۵: ۱ ماه' },
                     { b: 6, label: 'جعبه ۶: ۲ ماه' },
-                  ].map((item) => {
+                  ];
+                  const renderBoxPill = (item: { b: number; label: string }) => {
                     const isCurrent = currentWordBox === item.b || (currentWordBox >= 6 && item.b === 6);
-                    const showArrow = item.b < 6;
                     return (
-                      <div key={item.b} className="flex items-center justify-center gap-1 min-w-0">
-                        <span
-                          className={`px-1.5 sm:px-2 py-0.5 rounded-md border transition-colors text-center truncate w-full sm:w-auto ${
-                            isCurrent
-                              ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] border-[var(--accent)]/40 font-semibold'
-                              : 'bg-app-elevated/45 border-app text-app-muted'
-                          }`}
-                        >
-                          {item.label}
-                        </span>
-                        {showArrow && (
-                          <span
-                            className={`text-[10px] opacity-55 shrink-0 ${
-                              item.b === 3 ? 'hidden sm:inline' : ''
-                            }`}
-                            aria-hidden="true"
-                          >
-                            ←
-                          </span>
-                        )}
-                      </div>
+                      <span
+                        className={`px-1.5 sm:px-2 py-0.5 rounded-md border transition-colors text-center truncate w-full sm:w-auto ${
+                          isCurrent
+                            ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] border-[var(--accent)]/45 font-semibold'
+                            : 'bg-app-elevated/45 border-app text-app-muted'
+                        }`}
+                      >
+                        {item.label}
+                      </span>
                     );
-                  })}
-                </div>
+                  };
+                  return (
+                    <>
+                      {/* Mobile S-path: 1 <- 2 <- 3 (down arrow under 3) 4 -> 5 -> 6 */}
+                      <div className="sm:hidden space-y-0.5 text-[10px] text-app-muted">
+                        <div className="grid grid-cols-[1fr_auto_1fr_auto_1fr] items-center gap-1">
+                          {renderBoxPill(boxItems[0])}
+                          <span className="opacity-60" aria-hidden="true">←</span>
+                          {renderBoxPill(boxItems[1])}
+                          <span className="opacity-60" aria-hidden="true">←</span>
+                          {renderBoxPill(boxItems[2])}
+                        </div>
+                        <div className="grid grid-cols-[1fr_auto_1fr_auto_1fr] items-center gap-1 leading-none">
+                          <span />
+                          <span />
+                          <span />
+                          <span />
+                          <span className="text-center text-[11px] opacity-65" aria-hidden="true">↓</span>
+                        </div>
+                        <div className="grid grid-cols-[1fr_auto_1fr_auto_1fr] items-center gap-1">
+                          {renderBoxPill(boxItems[5])}
+                          <span className="opacity-60" aria-hidden="true">→</span>
+                          {renderBoxPill(boxItems[4])}
+                          <span className="opacity-60" aria-hidden="true">→</span>
+                          {renderBoxPill(boxItems[3])}
+                        </div>
+                      </div>
+
+                      {/* Desktop 1-row path */}
+                      <div className="hidden sm:flex sm:flex-wrap sm:items-center sm:justify-center gap-1.5 text-[10.5px] text-app-muted">
+                        {boxItems.map((item) => (
+                          <div key={item.b} className="flex items-center gap-1.5">
+                            {renderBoxPill(item)}
+                            {item.b < 6 && (
+                              <span className="text-[10px] opacity-55" aria-hidden="true">←</span>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </>
+                  );
+                })()}
               </div>
               );
             })()}
